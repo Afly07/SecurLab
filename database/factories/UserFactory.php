@@ -13,33 +13,43 @@ use Illuminate\Support\Str;
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * Kata sandi bawaan yang digunakan factory.
      */
     protected static ?string $password;
 
     /**
-     * Define the model's default state.
+     * State bawaan untuk mahasiswa UIN Raden Fatah Palembang.
      *
      * @return array<string, mixed>
      */
     public function definition(): array
     {
+        $nim = (string) fake()->unique()->numerify('2402145####');
+
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'nama' => fake()->name(),
+            'email' => strtolower(Str::slug(fake()->firstName())).'.'.$nim.'@radenfatah.ac.id',
+            'password' => static::$password ??= Hash::make('password123'),
+            'peran' => 'mahasiswa',
+            'nim' => $nim,
+            'angkatan' => fake()->randomElement([2022, 2023, 2024, 2025]),
+            'jenis_kelamin' => fake()->randomElement(['L', 'P']),
+            'persetujuan_etik' => now(),
             'remember_token' => Str::random(10),
         ];
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * State untuk pengguna dengan peran admin.
      */
-    public function unverified(): static
+    public function admin(): static
     {
         return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+            'peran' => 'admin',
+            'nim' => null,
+            'angkatan' => null,
+            'jenis_kelamin' => null,
+            'persetujuan_etik' => now(),
         ]);
     }
 }
