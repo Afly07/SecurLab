@@ -7,22 +7,26 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Jalankan migrasi tabel users, password_reset_tokens, dan sessions.
      */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('nama', 100);
+            $table->string('email', 120)->unique();
+            $table->string('password', 255);
+            $table->enum('peran', ['admin', 'mahasiswa'])->default('mahasiswa');
+            $table->string('nim', 20)->nullable()->unique();
+            $table->year('angkatan')->nullable();
+            $table->enum('jenis_kelamin', ['L', 'P'])->nullable();
+            $table->timestamp('persetujuan_etik')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
+            $table->string('email', 120)->primary();
             $table->string('token');
             $table->timestamp('created_at')->nullable();
         });
@@ -38,12 +42,12 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Batalkan migrasi.
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
     }
 };
