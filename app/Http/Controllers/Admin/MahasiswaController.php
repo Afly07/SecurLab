@@ -61,23 +61,19 @@ class MahasiswaController extends Controller
         $tervalidasi = $request->validate(
             [
                 'nama' => ['required', 'string', 'max:100'],
-                'email' => [
-                    'required',
-                    'string',
-                    'lowercase',
-                    'email',
-                    'max:120',
-                    'regex:/^[a-zA-Z0-9._%+-]+@radenfatah\.ac\.id$/i',
-                    'unique:users,email',
-                ],
-                'nim' => ['required', 'string', 'max:20', 'unique:users,nim'],
+                'email' => ['required', 'string', 'lowercase', 'email', 'max:120', 'unique:users,email'],
+                'nim' => ['required', 'string', 'regex:/^\d{9,12}$/', 'unique:users,nim'],
                 'angkatan' => ['required', 'integer', 'min:2018', 'max:2030'],
                 'jenis_kelamin' => ['required', 'in:L,P'],
                 'password' => ['required', 'string', 'min:8'],
             ],
             [
-                'email.regex' => 'Email mahasiswa wajib berakhiran @radenfatah.ac.id.',
+                'nama.required' => 'Nama lengkap mahasiswa wajib diisi.',
+                'email.required' => 'Email aktif mahasiswa wajib diisi.',
+                'email.email' => 'Format email tidak valid.',
                 'email.unique' => 'Email sudah terdaftar.',
+                'nim.required' => 'NIM mahasiswa wajib diisi.',
+                'nim.regex' => 'NIM harus terdiri dari 9 sampai 12 digit angka tanpa spasi atau huruf.',
                 'nim.unique' => 'NIM sudah terdaftar.',
                 'password.min' => 'Kata sandi minimal 8 karakter.',
             ]
@@ -127,13 +123,12 @@ class MahasiswaController extends Controller
                     'lowercase',
                     'email',
                     'max:120',
-                    'regex:/^[a-zA-Z0-9._%+-]+@radenfatah\.ac\.id$/i',
                     Rule::unique('users', 'email')->ignore($mahasiswa->id),
                 ],
                 'nim' => [
                     'required',
                     'string',
-                    'max:20',
+                    'regex:/^\d{9,12}$/',
                     Rule::unique('users', 'nim')->ignore($mahasiswa->id),
                 ],
                 'angkatan' => ['required', 'integer', 'min:2018', 'max:2030'],
@@ -141,9 +136,14 @@ class MahasiswaController extends Controller
                 'password' => ['nullable', 'string', 'min:8'],
             ],
             [
-                'email.regex' => 'Email mahasiswa wajib berakhiran @radenfatah.ac.id.',
+                'nama.required' => 'Nama lengkap mahasiswa wajib diisi.',
+                'email.required' => 'Email aktif mahasiswa wajib diisi.',
+                'email.email' => 'Format email tidak valid.',
                 'email.unique' => 'Email sudah terdaftar.',
+                'nim.required' => 'NIM mahasiswa wajib diisi.',
+                'nim.regex' => 'NIM harus terdiri dari 9 sampai 12 digit angka tanpa spasi atau huruf.',
                 'nim.unique' => 'NIM sudah terdaftar.',
+                'password.min' => 'Kata sandi minimal 8 karakter.',
             ]
         );
 

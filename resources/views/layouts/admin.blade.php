@@ -68,7 +68,11 @@
                 <div class="mt-8 border-t border-slate-800 pt-4 px-2">
                     <p class="text-xs font-medium text-slate-200">{{ auth()->user()->nama }}</p>
                     <p class="font-mono text-[11px] text-cyan-400">{{ auth()->user()->email }}</p>
-                    <form method="POST" action="{{ route('keluar') }}" class="mt-3">
+                    <a href="{{ route('profil.edit') }}"
+                       class="mt-2.5 block w-full rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-center font-mono text-xs text-cyan-300 hover:bg-cyan-500/20 transition">
+                        PROFIL SAYA
+                    </a>
+                    <form method="POST" action="{{ route('keluar') }}" class="mt-2">
                         @csrf
                         <button type="submit" class="w-full rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 font-mono text-xs text-rose-300 hover:bg-rose-500/20 transition cursor-pointer">
                             KELUAR SESI

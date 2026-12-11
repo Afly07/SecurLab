@@ -1,36 +1,52 @@
 @props(['skenario'])
 
-<div class="overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-950 shadow-xl">
-    <div class="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-3">
+<div class="overflow-hidden rounded-sm border border-white/10 bg-[#12141E]">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#191C2A] px-4 py-3">
         <div class="flex items-center gap-2">
-            <span class="font-mono text-xs font-bold text-cyan-400">[AUTH-GUARD]</span>
-            <span class="text-xs text-slate-300">{{ $skenario->pengirim_tiruan ?? 'Konsol Keamanan Kredensial & 2FA' }}</span>
+            <span class="font-mono text-xs font-bold text-[#00F0FF]">[AUTH-ANALYZER]</span>
+            <span class="text-xs text-[#F3F4F6]">{{ $skenario->pengirim_tiruan ?? 'Konsol Keamanan Kredensial & MFA/2FA' }}</span>
         </div>
         @if ($skenario->url_tiruan)
-            <span class="hidden sm:inline font-mono text-[11px] text-slate-500">{{ $skenario->url_tiruan }}</span>
+            <span class="font-mono text-[11px] text-[#9CA3B8]">{{ $skenario->url_tiruan }}</span>
         @endif
     </div>
 
-    <div class="p-6 space-y-5">
-        <p class="text-sm leading-relaxed text-slate-200">{{ $skenario->narasi_kasus }}</p>
+    <div class="bg-[#090A0F] p-6 space-y-5">
+        <p class="text-sm leading-relaxed text-[#F3F4F6]">{{ $skenario->narasi_kasus }}</p>
 
-        <!-- Alat Uji Kekuatan Sandi Interaktif 2D (Lokal di Browser) -->
-        <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-4">
-            <div class="flex items-center justify-between">
-                <label for="sandbox-uji-sandi" class="font-mono text-xs font-bold text-cyan-400">
-                    SIMULATOR ENTROPI SANDI & PROTEKSI OTP (OPSIONAL DICOBA)
+        <!-- Real-Time Crack-Time & Pattern Analyzer -->
+        <div class="rounded-sm border border-white/10 bg-[#12141E] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="sandbox-uji-sandi" class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#00F0FF]">
+                    REAL-TIME CRACK-TIME &amp; PATTERN ANALYZER (LOKAL DI BROWSER)
                 </label>
-                <span class="font-mono text-[10px] text-slate-500">LOKAL / TANPA DIKIRIM KE SERVER</span>
+                <button type="button"
+                        data-fill-passphrase="SungaiMusi!74#KampusAman"
+                        class="min-h-[36px] rounded-sm border border-[#FCEE0A]/50 bg-[#FCEE0A]/10 px-3 py-1 font-mono text-[11px] font-bold text-[#FCEE0A] hover:bg-[#FCEE0A]/20 transition cursor-pointer">
+                    ⚡ CONTOH PASSPHRASE AMAN
+                </button>
             </div>
+
             <input id="sandbox-uji-sandi" type="text" autocomplete="off"
-                   placeholder="Coba ketik pola sandi di sini untuk melihat tingkat ketahanannya..."
-                   class="mt-2.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-400 focus:outline-none">
-            <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
-                <div id="sandbox-bar-sandi" class="h-2 w-0 rounded-full bg-slate-700 transition-all duration-200"></div>
+                   placeholder="Ketik pola NIM, tahun lahir (2004), 123456, atau passphrase untuk diuji..."
+                   class="min-h-[44px] w-full rounded-sm border border-white/15 bg-[#090A0F] px-3.5 py-2 font-mono text-xs text-[#F3F4F6] placeholder-[#9CA3B8]/60 focus:border-[#00F0FF] focus:outline-none">
+
+            <div class="h-2 w-full overflow-hidden rounded-sm bg-[#191C2A]">
+                <div id="sandbox-bar-sandi" class="h-2 w-0 transition-all duration-200 bg-[#9CA3B8]"></div>
             </div>
-            <p id="sandbox-label-sandi" class="mt-1.5 font-mono text-[11px] text-slate-400">
-                Ketik contoh kata sandi untuk menguji entropi...
-            </p>
+
+            <div class="grid gap-3 sm:grid-cols-2 font-mono text-xs">
+                <div class="rounded-sm border border-white/10 bg-[#090A0F] p-3">
+                    <span class="block text-[10px] uppercase text-[#9CA3B8]">Status Kekuatan</span>
+                    <span id="sandbox-label-sandi" class="mt-1 block font-bold text-[#9CA3B8]">Menunggu input simulasi...</span>
+                </div>
+                <div class="rounded-sm border border-white/10 bg-[#090A0F] p-3">
+                    <span class="block text-[10px] uppercase text-[#9CA3B8]">Estimasi Waktu Bobol (Offline Hash)</span>
+                    <span id="sandbox-crack-time" class="mt-1 block font-bold tabular-nums text-[#00F0FF]">—</span>
+                </div>
+            </div>
+
+            <div id="sandbox-pattern-warning" class="hidden rounded-sm border border-[#FF003C]/50 bg-[#FF003C]/10 px-3.5 py-2.5 font-mono text-xs text-[#F3F4F6]"></div>
         </div>
     </div>
 </div>
