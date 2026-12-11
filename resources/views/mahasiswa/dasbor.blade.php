@@ -7,164 +7,196 @@
     $sudahPost = $ringkasan['post_test']['lengkap'];
     $sudahSus = $ringkasan['skor_sus'] !== null;
 
+    // Tentukan tepat 1 tahap aktif utama agar hanya ada 1 CTA kuning di layar
     if (! $sudahPre) {
-        $aksiBerikutnya = ['label' => 'MULAI TAHAP 1: PRE-TEST KAB', 'url' => route('mahasiswa.kab.tampil', 'pre_test')];
+        $tahapAktifIndex = 1;
     } elseif (! $semuaSimulasi) {
-        $aksiBerikutnya = ['label' => 'LANJUTKAN MODUL & ARENA SIMULASI', 'url' => route('mahasiswa.simulasi.index')];
+        $tahapAktifIndex = $ringkasan['jumlah_simulasi'] === 0 ? 2 : 3;
     } elseif (! $sudahPost) {
-        $aksiBerikutnya = ['label' => 'MULAI TAHAP 4: POST-TEST KAB', 'url' => route('mahasiswa.kab.tampil', 'post_test')];
+        $tahapAktifIndex = 4;
     } elseif (! $sudahSus) {
-        $aksiBerikutnya = ['label' => 'ISI TAHAP 5: EVALUASI SUS', 'url' => route('mahasiswa.evaluasi-sus.index')];
+        $tahapAktifIndex = 5;
     } else {
-        $aksiBerikutnya = ['label' => 'LIHAT RINGKASAN RAPOR AKHIR', 'url' => route('mahasiswa.evaluasi-sus.index')];
+        $tahapAktifIndex = 5;
     }
 @endphp
 
-<!-- Header Sambutan -->
-<div class="rounded-2xl border border-cyan-500/30 bg-slate-900/90 p-6 sm:p-8 shadow-lg shadow-cyan-500/10">
-    <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-        <div>
-            <span class="font-mono text-xs tracking-wider text-cyan-400">// PORTAL TERPANDU MAHASISWA</span>
-            <h1 class="mt-1 font-mono text-2xl font-bold tracking-wider text-slate-100">
-                Halo, {{ $mahasiswa->nama }}
-            </h1>
-            <p class="mt-1 text-sm text-slate-400">
-                NIM <span class="font-mono text-slate-200">{{ $mahasiswa->nim }}</span> &bull; Angkatan <span class="font-mono text-slate-200">{{ $mahasiswa->angkatan }}</span>
-            </p>
-        </div>
-
-        <a href="{{ $aksiBerikutnya['url'] }}"
-           class="inline-flex items-center justify-center rounded-xl bg-cyan-500 px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-950 shadow-lg shadow-cyan-500/25 hover:bg-cyan-400 transition">
-            {{ $aksiBerikutnya['label'] }} →
-        </a>
-    </div>
-
-    <!-- Ringkasan Cepat -->
-    <div class="mt-6 grid gap-4 sm:grid-cols-4">
-        <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
-            <p class="font-mono text-[11px] text-slate-400">INDEKS PRE-TEST KAB</p>
-            <p class="mt-1 font-mono text-2xl font-bold text-cyan-400">
-                {{ $sudahPre ? number_format($ringkasan['pre_test']['rata_rata'], 1) : '—' }}
-            </p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
-            <p class="font-mono text-[11px] text-slate-400">PROGRES SIMULASI 2D</p>
-            <p class="mt-1 font-mono text-2xl font-bold text-slate-100">
-                {{ $ringkasan['jumlah_simulasi'] }}<span class="text-sm text-slate-500">/{{ $totalSkenario }}</span>
-            </p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
-            <p class="font-mono text-[11px] text-slate-400">RATA-RATA SKOR SIMULASI</p>
-            <p class="mt-1 font-mono text-2xl font-bold text-emerald-400">
-                {{ $ringkasan['rata_simulasi'] !== null ? number_format($ringkasan['rata_simulasi'], 1) : '—' }}
-            </p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-4">
-            <p class="font-mono text-[11px] text-slate-400">SKOR EVALUASI SUS</p>
-            <p class="mt-1 font-mono text-2xl font-bold text-cyan-300">
-                {{ $sudahSus ? number_format($ringkasan['skor_sus'], 1) : '—' }}
-            </p>
-        </div>
-    </div>
-</div>
-
-<!-- Peta Sekuensial 5 Tahap -->
-<div class="mt-8">
-    <h2 class="font-mono text-base font-bold tracking-wider text-slate-200">PETA TAHAPAN PEMBELAJARAN (SEKUENSIAL)</h2>
-    <p class="mt-1 text-xs text-slate-400">Setiap tahap terbuka secara berurutan untuk memastikan pengukuran kesadaran keamanan informasi yang akurat.</p>
-
-    @php
-        $kartuTahap = [
-            [
-                'nomor' => 'TAHAP 01',
-                'judul' => 'Pre-Test Kesadaran KAB',
-                'deskripsi' => "Jawab {$totalPertanyaan} butir pernyataan skala Likert (1–5) untuk memetakan tingkat Pengetahuan, Sikap, dan Perilaku awal Anda.",
-                'terbuka' => true,
-                'selesai' => $sudahPre,
-                'url' => route('mahasiswa.kab.tampil', 'pre_test'),
-                'teks_tombol' => $sudahPre ? 'Lihat Jawaban Pre-Test' : 'Kerjakan Pre-Test',
-            ],
-            [
-                'nomor' => 'TAHAP 02',
-                'judul' => 'Modul Edukasi Micro-Learning',
-                'deskripsi' => "Pelajari {$totalModul} modul ringkas (3–5 menit) seputar Kata Sandi & 2FA, Deteksi Phishing, serta Privasi Data Digital.",
-                'terbuka' => $sudahPre,
-                'selesai' => $sudahPre && $semuaSimulasi,
-                'url' => route('mahasiswa.modul.index'),
-                'teks_tombol' => 'Buka Katalog Modul',
-            ],
-            [
-                'nomor' => 'TAHAP 03',
-                'judul' => 'Arena Simulasi 2D Interaktif',
-                'deskripsi' => "Uji pengambilan keputusan Anda pada {$totalSkenario} skenario kasus nyata kampus (1x percobaan per skenario). Progres saat ini: {$ringkasan['jumlah_simulasi']}/{$totalSkenario}.",
-                'terbuka' => $sudahPre,
-                'selesai' => $semuaSimulasi,
-                'url' => route('mahasiswa.simulasi.index'),
-                'teks_tombol' => $semuaSimulasi ? 'Tinjau Hasil Simulasi' : 'Masuk Arena Simulasi',
-            ],
-            [
-                'nomor' => 'TAHAP 04',
-                'judul' => 'Post-Test Kesadaran KAB',
-                'deskripsi' => 'Terbuka otomatis setelah seluruh skenario simulasi selesai dikerjakan untuk mengukur peningkatan kesadaran Anda.',
-                'terbuka' => $semuaSimulasi,
-                'selesai' => $sudahPost,
-                'url' => route('mahasiswa.kab.tampil', 'post_test'),
-                'teks_tombol' => $sudahPost ? 'Lihat Jawaban Post-Test' : 'Kerjakan Post-Test',
-            ],
-            [
-                'nomor' => 'TAHAP 05',
-                'judul' => 'Evaluasi Kegunaan Sistem (SUS) & Rapor',
-                'deskripsi' => 'Berikan penilaian pengalaman penggunaan sistem (10 butir SUS) dan lihat perbandingan skor akhir Anda.',
-                'terbuka' => $sudahPost,
-                'selesai' => $sudahSus,
-                'url' => route('mahasiswa.evaluasi-sus.index'),
-                'teks_tombol' => $sudahSus ? 'Buka Rapor Sesi Akhir' : 'Isi Evaluasi SUS',
-            ],
-        ];
-    @endphp
-
-    <div class="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        @foreach ($kartuTahap as $kartu)
-            <div class="flex flex-col justify-between rounded-2xl border p-6 transition {{ $kartu['selesai'] ? 'border-emerald-500/40 bg-slate-900/90' : ($kartu['terbuka'] ? 'border-cyan-500/35 bg-slate-900/90' : 'border-slate-800 bg-slate-950/60 opacity-70') }}">
-                <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono text-xs font-bold tracking-wider {{ $kartu['selesai'] ? 'text-emerald-400' : ($kartu['terbuka'] ? 'text-cyan-400' : 'text-slate-500') }}">
-                            {{ $kartu['nomor'] }}
-                        </span>
-
-                        @if ($kartu['selesai'])
-                            <span class="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
-                                SELESAI ✓
-                            </span>
-                        @elseif ($kartu['terbuka'])
-                            <span class="rounded-full border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[10px] text-cyan-300">
-                                TERBUKA
-                            </span>
-                        @else
-                            <span class="rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 font-mono text-[10px] text-slate-400">
-                                TERKUNCI
-                            </span>
-                        @endif
-                    </div>
-
-                    <h3 class="mt-3 font-mono text-base font-bold text-slate-100">{{ $kartu['judul'] }}</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-slate-400">{{ $kartu['deskripsi'] }}</p>
-                </div>
-
-                <div class="mt-6">
-                    @if ($kartu['terbuka'])
-                        <a href="{{ $kartu['url'] }}"
-                           class="inline-flex w-full items-center justify-center rounded-xl px-4 py-2.5 font-mono text-xs font-bold tracking-wider transition {{ $kartu['selesai'] ? 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20' : 'bg-cyan-500 text-slate-950 hover:bg-cyan-400 shadow-md shadow-cyan-500/20' }}">
-                            {{ $kartu['teks_tombol'] }} →
-                        </a>
-                    @else
-                        <span class="inline-flex w-full items-center justify-center rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 font-mono text-xs text-slate-500">
-                            SELESAIKAN TAHAP SEBELUMNYA
-                        </span>
-                    @endif
-                </div>
+<div class="space-y-8">
+    <!-- Header Identitas + Tactical Telemetry Strip (Tanpa Card-in-Card) -->
+    <section class="cp-panel rounded-sm">
+        <div class="flex flex-col justify-between gap-4 border-b border-white/10 p-6 sm:flex-row sm:items-center">
+            <div>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#00F0FF]">// TELEMETRI PARTISIPAN</span>
+                <h1 class="mt-1 font-hud text-3xl font-bold tracking-tight text-[#F3F4F6]">
+                    {{ $mahasiswa->nama }}
+                </h1>
+                <p class="mt-0.5 font-mono text-xs tabular-nums text-[#9CA3B8]">
+                    NIM {{ $mahasiswa->nim }} &bull; ANGKATAN {{ $mahasiswa->angkatan }}
+                </p>
             </div>
-        @endforeach
-    </div>
+            <div>
+                <span class="inline-flex items-center gap-2 rounded-sm border px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider {{ $sudahSus ? 'border-[#00E599]/50 bg-[#00E599]/10 text-[#00E599]' : 'border-[#00F0FF]/40 bg-[#191C2A] text-[#00F0FF]' }}">
+                    {{ $sudahSus ? '✓ MISI 5 TAHAP TUNTAS' : '● TAHAP AKTIF: 0' . $tahapAktifIndex }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Tactical Telemetry Strip 4 Kolom dengan divide-white/10 & tabular-nums -->
+        <div class="grid grid-cols-2 divide-y divide-white/10 sm:grid-cols-4 sm:divide-y-0 sm:divide-x">
+            <div class="p-5">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-[#9CA3B8]">Indeks Pre-Test</p>
+                <p class="mt-1.5 font-mono text-2xl font-bold tabular-nums text-[#00F0FF]">
+                    {{ $sudahPre ? number_format($ringkasan['pre_test']['rata_rata'], 1) : '—' }}
+                </p>
+            </div>
+            <div class="p-5">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-[#9CA3B8]">Progres Simulasi</p>
+                <p class="mt-1.5 font-mono text-2xl font-bold tabular-nums text-[#F3F4F6]">
+                    {{ $ringkasan['jumlah_simulasi'] }}<span class="text-sm text-[#9CA3B8]"> / {{ $totalSkenario }}</span>
+                </p>
+            </div>
+            <div class="p-5">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-[#9CA3B8]">Rata Skor Simulasi</p>
+                <p class="mt-1.5 font-mono text-2xl font-bold tabular-nums text-[#00E599]">
+                    {{ $ringkasan['rata_simulasi'] !== null ? number_format($ringkasan['rata_simulasi'], 1) : '—' }}
+                </p>
+            </div>
+            <div class="p-5">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-[#9CA3B8]">Skor Evaluasi SUS</p>
+                <p class="mt-1.5 font-mono text-2xl font-bold tabular-nums text-[#FCEE0A]">
+                    {{ $sudahSus ? number_format($ringkasan['skor_sus'], 1) : '—' }}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fokus 1 Aksi Utama pada Peta 5 Tahap -->
+    <section>
+        <div class="mb-4">
+            <h2 class="font-hud text-2xl font-bold tracking-tight text-[#F3F4F6]">PROTOKOL 5 TAHAP PEMBELAJARAN</h2>
+            <p class="text-xs text-[#9CA3B8]">Tahapan dibuka secara berurutan untuk menjaga validitas pengukuran KAB dan Knowing–Doing Gap.</p>
+        </div>
+
+        @php
+            $daftarTahap = [
+                [
+                    'idx' => 1,
+                    'nomor' => '01',
+                    'judul' => 'Pre-Test Kesadaran KAB',
+                    'deskripsi' => "Jawab {$totalPertanyaan} butir pernyataan skala Likert (1–5) untuk memetakan Pengetahuan, Sikap, dan Perilaku awal Anda.",
+                    'terbuka' => true,
+                    'selesai' => $sudahPre,
+                    'syarat' => 'Terbuka sejak awal pendaftaran',
+                    'url' => route('mahasiswa.kab.tampil', 'pre_test'),
+                    'cta_utama' => 'MULAI PRE-TEST KAB →',
+                    'cta_sekunder' => 'Tinjau Jawaban Pre-Test',
+                ],
+                [
+                    'idx' => 2,
+                    'nomor' => '02',
+                    'judul' => 'Modul Pembelajaran Berbasis Riset',
+                    'deskripsi' => "Pelajari {$totalModul} modul ringkas berbasis studi kasus SIMAK/Silayar, riset empiris, serta latihan Micro-Check.",
+                    'terbuka' => $sudahPre,
+                    'selesai' => $sudahPre && $ringkasan['jumlah_simulasi'] > 0,
+                    'syarat' => 'Syarat buka: Selesaikan Tahap 01 (Pre-Test KAB)',
+                    'url' => route('mahasiswa.modul.index'),
+                    'cta_utama' => 'PELAJARI MODUL RISET →',
+                    'cta_sekunder' => 'Buka Katalog Modul',
+                ],
+                [
+                    'idx' => 3,
+                    'nomor' => '03',
+                    'judul' => 'Arena Simulasi 2D Interaktif',
+                    'deskripsi' => "Analisis {$totalSkenario} skenario serangan siber kampus dengan URL Inspector, Crack-Time Analyzer, dan Privacy Simulator ({$ringkasan['jumlah_simulasi']}/{$totalSkenario} selesai).",
+                    'terbuka' => $sudahPre,
+                    'selesai' => $semuaSimulasi,
+                    'syarat' => 'Syarat buka: Selesaikan Tahap 01 (Pre-Test KAB)',
+                    'url' => route('mahasiswa.simulasi.index'),
+                    'cta_utama' => 'LANJUTKAN ARENA SIMULASI →',
+                    'cta_sekunder' => 'Masuk Arena Simulasi',
+                ],
+                [
+                    'idx' => 4,
+                    'nomor' => '04',
+                    'judul' => 'Post-Test Kesadaran KAB',
+                    'deskripsi' => 'Ukur peningkatan pengetahuan, sikap, dan rencana perilaku keamanan informasi setelah menyelesaikan seluruh simulasi.',
+                    'terbuka' => $semuaSimulasi,
+                    'selesai' => $sudahPost,
+                    'syarat' => "Syarat buka: Selesaikan seluruh {$totalSkenario}/{$totalSkenario} skenario simulasi",
+                    'url' => route('mahasiswa.kab.tampil', 'post_test'),
+                    'cta_utama' => 'MULAI POST-TEST KAB →',
+                    'cta_sekunder' => 'Tinjau Jawaban Post-Test',
+                ],
+                [
+                    'idx' => 5,
+                    'nomor' => '05',
+                    'judul' => 'Evaluasi Kegunaan (SUS) & Rapor Akhir',
+                    'deskripsi' => 'Isi 10 butir System Usability Scale (SUS) dan buka rapor akhir perbandingan Pre vs Post serta Knowing–Doing Gap.',
+                    'terbuka' => $sudahPost,
+                    'selesai' => $sudahSus,
+                    'syarat' => 'Syarat buka: Selesaikan Tahap 04 (Post-Test KAB)',
+                    'url' => route('mahasiswa.evaluasi-sus.index'),
+                    'cta_utama' => $sudahSus ? 'LIHAT RAPOR SESI AKHIR →' : 'ISI EVALUASI SUS →',
+                    'cta_sekunder' => 'Buka Rapor Akhir',
+                ],
+            ];
+        @endphp
+
+        <div class="space-y-3">
+            @foreach ($daftarTahap as $item)
+                @php
+                    $adalahFokusUtama = $item['idx'] === $tahapAktifIndex;
+                @endphp
+                <div class="cp-panel rounded-sm p-5 sm:p-6 transition {{ $adalahFokusUtama ? 'border-l-[3px] border-l-[#FCEE0A] bg-[#191C2A]/70' : ($item['selesai'] ? 'border-l-[3px] border-l-[#00E599]' : (! $item['terbuka'] ? 'opacity-60' : '')) }}">
+                    <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                        <div class="max-w-3xl">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <span class="font-mono text-xs font-bold tabular-nums {{ $adalahFokusUtama ? 'text-[#FCEE0A]' : ($item['selesai'] ? 'text-[#00E599]' : 'text-[#9CA3B8]') }}">
+                                    TAHAP {{ $item['nomor'] }}
+                                </span>
+
+                                @if ($item['selesai'])
+                                    <span class="rounded-sm border border-[#00E599]/40 bg-[#00E599]/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#00E599]">
+                                        SELESAI ✓
+                                    </span>
+                                @elseif ($adalahFokusUtama)
+                                    <span class="rounded-sm bg-[#FCEE0A] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#090A0F]">
+                                        MISI AKTIF
+                                    </span>
+                                @elseif ($item['terbuka'])
+                                    <span class="rounded-sm border border-[#00F0FF]/40 bg-[#00F0FF]/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#00F0FF]">
+                                        TERBUKA
+                                    </span>
+                                @else
+                                    <span class="rounded-sm border border-white/15 bg-[#090A0F] px-2 py-0.5 font-mono text-[10px] uppercase text-[#9CA3B8]">
+                                        TERKUNCI
+                                    </span>
+                                @endif
+                            </div>
+
+                            <h3 class="mt-2 font-hud text-xl font-bold text-[#F3F4F6]">{{ $item['judul'] }}</h3>
+                            <p class="mt-1 text-sm leading-relaxed text-[#9CA3B8]">{{ $item['deskripsi'] }}</p>
+
+                            @if (! $item['terbuka'])
+                                <p class="mt-2 font-mono text-[11px] text-[#9CA3B8]">🔒 {{ $item['syarat'] }}</p>
+                            @endif
+                        </div>
+
+                        <div class="shrink-0">
+                            @if ($adalahFokusUtama && $item['terbuka'])
+                                <a href="{{ $item['url'] }}" class="cp-btn-primary inline-flex min-h-[44px] items-center justify-center px-6 py-2.5 text-sm w-full lg:w-auto">
+                                    {{ $item['cta_utama'] }}
+                                </a>
+                            @elseif ($item['terbuka'])
+                                <a href="{{ $item['url'] }}" class="inline-flex min-h-[44px] w-full lg:w-auto items-center justify-center rounded-sm border border-white/15 bg-[#090A0F] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#00F0FF] hover:border-[#00F0FF] transition">
+                                    {{ $item['cta_sekunder'] }} →
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </section>
 </div>
 @endsection

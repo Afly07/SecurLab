@@ -6,12 +6,12 @@
 @section('konten')
 <div class="space-y-6">
     <!-- Filter & Tombol Ekspor -->
-    <div class="rounded-2xl border border-cyan-500/30 bg-slate-900/90 p-6">
-        <div class="flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
+    <section class="cp-panel rounded-sm">
+        <div class="flex flex-col justify-between gap-4 border-b border-white/10 p-6 xl:flex-row xl:items-end">
             <form method="GET" action="{{ route('admin.laporan.index') }}" class="grid gap-3 sm:grid-cols-4 grow">
                 <div>
-                    <label class="block font-mono text-[11px] text-slate-400">FILTER ANGKATAN</label>
-                    <select name="angkatan" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100">
+                    <label class="block font-mono text-[10px] uppercase tracking-wider text-[#9CA3B8]">Filter Angkatan</label>
+                    <select name="angkatan" class="mt-1 min-h-[44px] w-full rounded-sm border border-white/15 bg-[#090A0F] px-3 py-2 font-mono text-xs tabular-nums text-[#F3F4F6]">
                         <option value="">Semua Angkatan</option>
                         @foreach ($daftarAngkatan as $th)
                             <option value="{{ $th }}" @selected((string) $filter['angkatan'] === (string) $th)>{{ $th }}</option>
@@ -20,8 +20,8 @@
                 </div>
 
                 <div>
-                    <label class="block font-mono text-[11px] text-slate-400">STATUS 5 TAHAP</label>
-                    <select name="status_selesai" class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100">
+                    <label class="block font-mono text-[10px] uppercase tracking-wider text-[#9CA3B8]">Status 5 Tahap</label>
+                    <select name="status_selesai" class="mt-1 min-h-[44px] w-full rounded-sm border border-white/15 bg-[#090A0F] px-3 py-2 text-xs text-[#F3F4F6]">
                         <option value="">Semua Status</option>
                         <option value="selesai" @selected($filter['status_selesai'] === 'selesai')>Selesai 5 Tahap</option>
                         <option value="belum" @selected($filter['status_selesai'] === 'belum')>Belum Selesai</option>
@@ -29,66 +29,68 @@
                 </div>
 
                 <div>
-                    <label class="block font-mono text-[11px] text-slate-400">CARI NIM</label>
+                    <label class="block font-mono text-[10px] uppercase tracking-wider text-[#9CA3B8]">Cari NIM</label>
                     <input type="text" name="nim" value="{{ $filter['nim'] }}" placeholder="Contoh: 2402145..."
-                           class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 placeholder-slate-500">
+                           class="mt-1 min-h-[44px] w-full rounded-sm border border-white/15 bg-[#090A0F] px-3 py-2 font-mono text-xs tabular-nums text-[#F3F4F6] placeholder-[#9CA3B8]/60">
                 </div>
 
                 <div class="flex items-end gap-2">
-                    <button type="submit" class="rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-2 font-mono text-xs font-bold text-cyan-300 hover:bg-cyan-500/25 cursor-pointer">
+                    <button type="submit" class="min-h-[44px] rounded-sm border border-[#00F0FF]/50 bg-[#00F0FF]/10 px-4 py-2 font-mono text-xs font-bold text-[#00F0FF] hover:bg-[#00F0FF]/20 cursor-pointer">
                         TERAPKAN
                     </button>
-                    <a href="{{ route('admin.laporan.index') }}" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-400 hover:text-slate-200">
+                    <a href="{{ route('admin.laporan.index') }}" class="inline-flex min-h-[44px] items-center rounded-sm border border-white/15 bg-[#090A0F] px-3 py-2 font-mono text-xs text-[#9CA3B8] hover:text-[#F3F4F6]">
                         RESET
                     </a>
                 </div>
             </form>
 
-            <!-- Ekspor CSV & PDF Anonim -->
+            <!-- Ekspor CSV & PDF Anonim (1 CTA Kuning Utama untuk PDF, Emerald Outline untuk CSV) -->
             <div class="flex flex-wrap items-center gap-2.5">
                 <a href="{{ route('admin.laporan.ekspor', array_merge(['format' => 'csv'], array_filter($filter))) }}"
-                   class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 font-mono text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition">
+                   class="inline-flex min-h-[44px] items-center rounded-sm border border-[#00E599]/50 bg-[#00E599]/10 px-4 py-2.5 font-mono text-xs font-bold text-[#00E599] hover:bg-[#00E599]/20 transition">
                     ⬇ EKSPOR CSV (R01..Rn)
                 </a>
                 <a href="{{ route('admin.laporan.ekspor', array_merge(['format' => 'pdf'], array_filter($filter))) }}"
-                   class="rounded-xl bg-cyan-500 px-4 py-2.5 font-mono text-xs font-bold text-slate-950 shadow-md shadow-cyan-500/20 hover:bg-cyan-400 transition">
+                   class="cp-btn-primary inline-flex min-h-[44px] items-center px-5 py-2.5 text-xs">
                     ⬇ EKSPOR PDF (R01..Rn)
                 </a>
             </div>
         </div>
 
-        <!-- Ringkasan Kolektif Hasil Filter -->
-        <div class="mt-6 grid gap-3 sm:grid-cols-4 border-t border-slate-800 pt-5">
-            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3.5">
-                <p class="font-mono text-[10px] text-slate-400">RESPONDEN TERFILTER</p>
-                <p class="mt-1 font-mono text-xl font-bold text-slate-100">{{ $ringkasanKolektif['total_responden'] }} ({{ $ringkasanKolektif['selesai_semua'] }} Tuntas)</p>
+        <!-- Tactical Telemetry Strip Ringkasan Kolektif -->
+        <div class="grid grid-cols-2 divide-y divide-white/10 sm:grid-cols-4 sm:divide-y-0 sm:divide-x">
+            <div class="p-5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-[#9CA3B8]">Responden Terfilter</p>
+                <p class="mt-1 font-mono text-xl font-bold tabular-nums text-[#F3F4F6]">
+                    {{ $ringkasanKolektif['total_responden'] }} <span class="text-xs text-[#00E599]">({{ $ringkasanKolektif['selesai_semua'] }} Tuntas)</span>
+                </p>
             </div>
-            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3.5">
-                <p class="font-mono text-[10px] text-slate-400">RATA SKOR SIMULASI</p>
-                <p class="mt-1 font-mono text-xl font-bold text-cyan-400">
+            <div class="p-5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-[#9CA3B8]">Rata Skor Simulasi</p>
+                <p class="mt-1 font-mono text-xl font-bold tabular-nums text-[#00F0FF]">
                     {{ $ringkasanKolektif['rata_simulasi'] !== null ? number_format($ringkasanKolektif['rata_simulasi'], 2) : '—' }}
                 </p>
             </div>
-            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3.5">
-                <p class="font-mono text-[10px] text-slate-400">RATA KNOWING–DOING GAP</p>
-                <p class="mt-1 font-mono text-xl font-bold text-amber-300">
+            <div class="p-5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-[#9CA3B8]">Rata Knowing–Doing Gap</p>
+                <p class="mt-1 font-mono text-xl font-bold tabular-nums text-[#FCEE0A]">
                     {{ $ringkasanKolektif['rata_gap'] !== null ? number_format($ringkasanKolektif['rata_gap'], 2) : '—' }}
                 </p>
             </div>
-            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3.5">
-                <p class="font-mono text-[10px] text-slate-400">RATA SKOR SUS</p>
-                <p class="mt-1 font-mono text-xl font-bold text-emerald-400">
+            <div class="p-5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-[#9CA3B8]">Rata Skor SUS</p>
+                <p class="mt-1 font-mono text-xl font-bold tabular-nums text-[#00E599]">
                     {{ $ringkasanKolektif['rata_sus'] !== null ? number_format($ringkasanKolektif['rata_sus'], 2) : '—' }}
                 </p>
             </div>
         </div>
-    </div>
+    </section>
 
-    <!-- Tabel Rekapitulasi -->
-    <div class="overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-900/90">
+    <!-- Tabel Rekapitulasi Presisi -->
+    <div class="cp-panel overflow-hidden rounded-sm">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="border-b border-slate-800 bg-slate-950/80 font-mono text-[11px] text-slate-400">
+                <thead class="sticky top-0 border-b border-white/10 bg-[#191C2A] font-mono text-[11px] uppercase tracking-wider text-[#9CA3B8]">
                     <tr>
                         <th class="px-4 py-3.5">KODE</th>
                         <th class="px-4 py-3.5">RESPONDEN (INTERNAL)</th>
@@ -100,38 +102,38 @@
                         <th class="px-4 py-3.5 text-center">STATUS</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800">
+                <tbody class="divide-y divide-white/10">
                     @forelse ($barisLaporan as $baris)
-                        <tr>
-                            <td class="px-4 py-3.5 font-mono font-bold text-cyan-400">{{ $baris['kode_responden'] }}</td>
+                        <tr class="hover:bg-white/[0.03] transition">
+                            <td class="px-4 py-3.5 font-mono font-bold tabular-nums text-[#00F0FF]">{{ $baris['kode_responden'] }}</td>
                             <td class="px-4 py-3.5">
-                                <p class="font-semibold text-slate-200">{{ $baris['nama'] }}</p>
-                                <p class="font-mono text-[11px] text-slate-400">{{ $baris['nim'] }} &bull; {{ $baris['angkatan'] }}</p>
+                                <p class="font-semibold text-[#F3F4F6]">{{ $baris['nama'] }}</p>
+                                <p class="font-mono text-[11px] tabular-nums text-[#9CA3B8]">{{ $baris['nim'] }} &bull; {{ $baris['angkatan'] }}</p>
                             </td>
-                            <td class="px-3 py-3.5 text-right font-mono text-slate-300">
+                            <td class="px-3 py-3.5 text-right font-mono tabular-nums text-[#F3F4F6]">
                                 @if ($baris['pre_k'] !== null)
                                     {{ number_format($baris['pre_k'], 0) }}/{{ number_format($baris['pre_a'], 0) }}/{{ number_format($baris['pre_b'], 0) }}
                                 @else
                                     —
                                 @endif
                             </td>
-                            <td class="px-3 py-3.5 text-right font-mono font-semibold text-cyan-300">
+                            <td class="px-3 py-3.5 text-right font-mono font-semibold tabular-nums text-[#00F0FF]">
                                 {{ $baris['rata_simulasi'] !== null ? number_format($baris['rata_simulasi'], 1) : '—' }}
                             </td>
-                            <td class="px-3 py-3.5 text-right font-mono text-amber-300">
+                            <td class="px-3 py-3.5 text-right font-mono tabular-nums text-[#FCEE0A]">
                                 {{ $baris['knowing_doing_gap'] !== null ? number_format($baris['knowing_doing_gap'], 1) : '—' }}
                             </td>
-                            <td class="px-3 py-3.5 text-right font-mono text-emerald-300">
+                            <td class="px-3 py-3.5 text-right font-mono tabular-nums text-[#00E599]">
                                 @if ($baris['post_k'] !== null)
                                     {{ number_format($baris['post_k'], 0) }}/{{ number_format($baris['post_a'], 0) }}/{{ number_format($baris['post_b'], 0) }}
                                 @else
                                     —
                                 @endif
                             </td>
-                            <td class="px-3 py-3.5 text-right font-mono">
+                            <td class="px-3 py-3.5 text-right font-mono tabular-nums">
                                 @if ($baris['skor_sus'] !== null)
-                                    <span class="font-bold text-slate-100">{{ number_format($baris['skor_sus'], 1) }}</span>
-                                    <span class="block text-[10px] {{ $baris['kategori_sus'] === 'Acceptable' ? 'text-emerald-400' : 'text-amber-300' }}">
+                                    <span class="font-bold text-[#F3F4F6]">{{ number_format($baris['skor_sus'], 1) }}</span>
+                                    <span class="block text-[10px] {{ $baris['kategori_sus'] === 'Acceptable' ? 'text-[#00E599]' : 'text-[#FCEE0A]' }}">
                                         {{ $baris['kategori_sus'] }}
                                     </span>
                                 @else
@@ -139,14 +141,14 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3.5 text-center">
-                                <span class="rounded-full border px-2.5 py-0.5 font-mono text-[10px] {{ $baris['selesai_semua'] ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 bg-slate-800 text-slate-400' }}">
+                                <span class="rounded-sm border px-2.5 py-0.5 font-mono text-[10px] font-bold {{ $baris['selesai_semua'] ? 'border-[#00E599]/40 bg-[#00E599]/10 text-[#00E599]' : 'border-white/15 bg-[#090A0F] text-[#9CA3B8]' }}">
                                     {{ $baris['selesai_semua'] ? 'TUNTAS' : 'PROSES' }}
                                 </span>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-4 py-8 text-center font-mono text-xs text-slate-400">
+                            <td colspan="8" class="px-4 py-8 text-center font-mono text-xs text-[#9CA3B8]">
                                 Belum ada data responden yang memenuhi filter.
                             </td>
                         </tr>

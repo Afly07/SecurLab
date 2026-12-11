@@ -3,37 +3,176 @@
 namespace App\Services;
 
 use App\Models\JawabanKab;
+use App\Models\PertanyaanKab;
+use App\Models\SkenarioSimulasi;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
 class KalkulatorRisetService
 {
     /**
-     * Hitung indeks dimensi KAB (Knowledge, Attitude, Behavior) untuk tahap tertentu.
-     * Rumus PRD: (Total Skor Dimensi / 25) * 100.
+     * Cache in-memory per siklus HTTP request untuk jumlah butir aktif per dimensi KAB.
+     *
+     * @var array{knowledge: int, attitude: int, behavior: int, total: int}|null
+     */
+    private ?array $memoButirKab = null;
+
+    /**
+     * Cache in-memory per siklus HTTP request untuk jumlah skenario aktif.
+     */
+    private ?int $memoTotalSkenario = null;
+
+    /**
+     * ID objek Request aktif untuk mereset memoization otomatis antar siklus HTTP request.
+     */
+    private ?int $idRequestAktif = null;
+
+    /**
+     * Cache in-memory per siklus HTTP request untuk progres navigasi mahasiswa berdasarkan user_id.
+     *
+     * @var array<int, array{sudah_pre_test: bool, simulasi_selesai: int, total_skenario: int, semua_simulasi: bool, sudah_post_test: bool, sudah_sus: bool}>
+     */
+    private array $memoProgresPengguna = [];
+
+    /**
+     * Pastikan memo hanya bertahan dalam 1 objek HTTP Request yang sama.
+     */
+    private function sinkronkanSiklusRequest(): void
+    {
+        $idSekarang = app()->bound('request') ? spl_object_id(app('request')) : null;
+        if ($this->idRequestAktif !== $idSekarang) {
+            $this->resetMemo();
+            $this->idRequestAktif = $idSekarang;
+        }
+    }
+
+    /**
+     * Bersihkan memoization in-memory (berguna saat data berubah di dalam siklus request/test yang sama).
+     */
+    public function resetMemo(): void
+    {
+        $this->memoButirKab = null;
+        $this->memoTotalSkenario = null;
+        $this->memoProgresPengguna = [];
+    }
+
+    /**
+     * Ambil jumlah pertanyaan KAB aktif per dimensi dengan memoization in-memory.
+     *
+     * @return array{knowledge: int, attitude: int, behavior: int, total: int}
+     */
+    public function distribusiButirAktif(): array
+    {
+        $this->sinkronkanSiklusRequest();
+
+        if ($this->memoButirKab !== null) {
+            return $this->memoButirKab;
+        }
+
+        $kelompok = PertanyaanKab::query()
+            ->where('status_aktif', true)
+            ->selectRaw('dimensi, COUNT(*) as jumlah')
+            ->groupBy('dimensi')
+            ->pluck('jumlah', 'dimensi');
+
+        $k = (int) ($kelompok['knowledge'] ?? 0);
+        $a = (int) ($kelompok['attitude'] ?? 0);
+        $b = (int) ($kelompok['behavior'] ?? 0);
+
+        $this->memoButirKab = [
+            'knowledge' => $k,
+            'attitude' => $a,
+            'behavior' => $b,
+            'total' => $k + $a + $b,
+        ];
+
+        return $this->memoButirKab;
+    }
+
+    /**
+     * Ambil jumlah skenario simulasi aktif dengan memoization in-memory.
+     */
+    public function totalSkenarioAktif(): int
+    {
+        $this->sinkronkanSiklusRequest();
+
+        if ($this->memoTotalSkenario !== null) {
+            return $this->memoTotalSkenario;
+        }
+
+        $this->memoTotalSkenario = SkenarioSimulasi::query()->where('status_aktif', true)->count();
+
+        return $this->memoTotalSkenario;
+    }
+
+    /**
+     * Ambil progres navigasi 5 tahap mahasiswa dengan memoization per siklus request (FR-04).
+     *
+     * @return array{sudah_pre_test: bool, simulasi_selesai: int, total_skenario: int, semua_simulasi: bool, sudah_post_test: bool, sudah_sus: bool}
+     */
+    public function progresNavigasiMahasiswa(User $mahasiswa): array
+    {
+        $this->sinkronkanSiklusRequest();
+
+        if (isset($this->memoProgresPengguna[$mahasiswa->id])) {
+            return $this->memoProgresPengguna[$mahasiswa->id];
+        }
+
+        $distribusi = $this->distribusiButirAktif();
+        $totalPertanyaan = $distribusi['total'];
+        $totalSkenario = $this->totalSkenarioAktif();
+
+        $simulasiSelesai = $mahasiswa->jumlahSimulasiSelesai();
+        $sudahPre = $mahasiswa->sudahPreTest($totalPertanyaan);
+        $semuaSimulasi = $totalSkenario > 0 && $simulasiSelesai >= $totalSkenario;
+        $sudahPost = $mahasiswa->sudahPostTest($totalPertanyaan);
+        $sudahSus = $mahasiswa->sudahEvaluasiSus();
+
+        $this->memoProgresPengguna[$mahasiswa->id] = [
+            'sudah_pre_test' => $sudahPre,
+            'simulasi_selesai' => $simulasiSelesai,
+            'total_skenario' => $totalSkenario,
+            'semua_simulasi' => $semuaSimulasi,
+            'sudah_post_test' => $sudahPost,
+            'sudah_sus' => $sudahSus,
+        ];
+
+        return $this->memoProgresPengguna[$mahasiswa->id];
+    }
+
+    /**
+     * Hitung indeks dimensi KAB secara dinamis berdasarkan jumlah butir aktif per dimensi (FR-04).
+     * Rumus: (Total Skor Dimensi / max(jumlahButirDimensi * 5, 1)) * 100.
      *
      * @param  Collection<int, JawabanKab>  $daftarJawaban
      * @return array{knowledge: float, attitude: float, behavior: float, rata_rata: float, lengkap: bool}
      */
-    public function hitungIndeksKab(Collection $daftarJawaban, string $tahap, int $targetPertanyaan = 15): array
+    public function hitungIndeksKab(Collection $daftarJawaban, string $tahap, ?int $targetPertanyaan = null): array
     {
+        $distribusi = $this->distribusiButirAktif();
+        $target = $targetPertanyaan ?? $distribusi['total'];
+
         $jawabanTahap = $daftarJawaban->where('tahap', $tahap);
 
-        $skorKnowledge = (int) $jawabanTahap
-            ->filter(fn ($j) => $j->pertanyaanKab?->dimensi === 'knowledge')
-            ->sum('nilai_likert');
+        $butirK = $jawabanTahap->filter(fn ($j) => $j->pertanyaanKab?->dimensi === 'knowledge');
+        $butirA = $jawabanTahap->filter(fn ($j) => $j->pertanyaanKab?->dimensi === 'attitude');
+        $butirB = $jawabanTahap->filter(fn ($j) => $j->pertanyaanKab?->dimensi === 'behavior');
 
-        $skorAttitude = (int) $jawabanTahap
-            ->filter(fn ($j) => $j->pertanyaanKab?->dimensi === 'attitude')
-            ->sum('nilai_likert');
+        $jumlahButirK = $distribusi['knowledge'] > 0 ? $distribusi['knowledge'] : $butirK->count();
+        $jumlahButirA = $distribusi['attitude'] > 0 ? $distribusi['attitude'] : $butirA->count();
+        $jumlahButirB = $distribusi['behavior'] > 0 ? $distribusi['behavior'] : $butirB->count();
 
-        $skorBehavior = (int) $jawabanTahap
-            ->filter(fn ($j) => $j->pertanyaanKab?->dimensi === 'behavior')
-            ->sum('nilai_likert');
+        $maksSkorK = max($jumlahButirK * 5, 1);
+        $maksSkorA = max($jumlahButirA * 5, 1);
+        $maksSkorB = max($jumlahButirB * 5, 1);
 
-        $indeksK = round(($skorKnowledge / 25) * 100, 2);
-        $indeksA = round(($skorAttitude / 25) * 100, 2);
-        $indeksB = round(($skorBehavior / 25) * 100, 2);
+        $skorKnowledge = (int) $butirK->sum('nilai_likert');
+        $skorAttitude = (int) $butirA->sum('nilai_likert');
+        $skorBehavior = (int) $butirB->sum('nilai_likert');
+
+        $indeksK = round(($skorKnowledge / $maksSkorK) * 100, 2);
+        $indeksA = round(($skorAttitude / $maksSkorA) * 100, 2);
+        $indeksB = round(($skorBehavior / $maksSkorB) * 100, 2);
         $rataRata = round(($indeksK + $indeksA + $indeksB) / 3, 2);
 
         return [
@@ -41,7 +180,7 @@ class KalkulatorRisetService
             'attitude' => $indeksA,
             'behavior' => $indeksB,
             'rata_rata' => $rataRata,
-            'lengkap' => $targetPertanyaan > 0 && $jawabanTahap->count() >= $targetPertanyaan,
+            'lengkap' => $target > 0 && $jawabanTahap->count() >= $target,
         ];
     }
 
@@ -50,8 +189,12 @@ class KalkulatorRisetService
      *
      * @return array<string, mixed>
      */
-    public function ringkasanMahasiswa(User $mahasiswa, int $targetPertanyaan = 15, int $targetSkenario = 6): array
+    public function ringkasanMahasiswa(User $mahasiswa, ?int $targetPertanyaan = null, ?int $targetSkenario = null): array
     {
+        $distribusi = $this->distribusiButirAktif();
+        $targetSoal = $targetPertanyaan ?? $distribusi['total'];
+        $targetSim = $targetSkenario ?? $this->totalSkenarioAktif();
+
         $jawaban = $mahasiswa->relationLoaded('jawabanKab')
             ? $mahasiswa->jawabanKab
             : $mahasiswa->jawabanKab()->with('pertanyaanKab')->get();
@@ -64,8 +207,8 @@ class KalkulatorRisetService
             ? $mahasiswa->evaluasiSus
             : $mahasiswa->evaluasiSus;
 
-        $preTest = $this->hitungIndeksKab($jawaban, 'pre_test', $targetPertanyaan);
-        $postTest = $this->hitungIndeksKab($jawaban, 'post_test', $targetPertanyaan);
+        $preTest = $this->hitungIndeksKab($jawaban, 'pre_test', $targetSoal);
+        $postTest = $this->hitungIndeksKab($jawaban, 'post_test', $targetSoal);
 
         $jumlahSimulasi = $riwayat
             ->pluck('opsiSimulasi.skenario_simulasi_id')
@@ -85,7 +228,7 @@ class KalkulatorRisetService
         $kategoriSus = $evaluasiSus?->kategori_kelayakan;
 
         $selesaiLimaTahap = $preTest['lengkap']
-            && ($targetSkenario > 0 && $jumlahSimulasi >= $targetSkenario)
+            && ($targetSim > 0 && $jumlahSimulasi >= $targetSim)
             && $postTest['lengkap']
             && $evaluasiSus !== null;
 
@@ -93,7 +236,7 @@ class KalkulatorRisetService
             'pre_test' => $preTest,
             'post_test' => $postTest,
             'jumlah_simulasi' => $jumlahSimulasi,
-            'target_skenario' => $targetSkenario,
+            'target_skenario' => $targetSim,
             'rata_simulasi' => $rataSimulasi,
             'knowing_doing_gap' => $knowingDoingGap,
             'skor_sus' => $skorSus,

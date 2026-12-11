@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Hash;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Isi data awal Sistem Informasi SecurLab sesuai spesifikasi PRD.
+     * Isi data awal Sistem Informasi SecurLab v2.0 sesuai spesifikasi PRD & Korpus Riset 2022–2026.
      */
     public function run(): void
     {
@@ -47,8 +47,8 @@ class DatabaseSeeder extends Seeder
         $sandi = KategoriAncaman::query()->updateOrCreate(
             ['kode_kategori' => 'SANDI'],
             [
-                'nama_kategori' => 'Manajemen Kata Sandi & 2FA',
-                'deskripsi' => 'Praktik pembuatan kata sandi kuat yang unik di setiap akun akademik/pribadi serta perlindungan berlapis dengan Autentikasi Dua Faktor (2FA).',
+                'nama_kategori' => 'Manajemen Kata Sandi & MFA/2FA',
+                'deskripsi' => 'Arsitektur passphrase kuat yang unik pada SIMAK, E-Learning, dan Silayar, penghindaran kata sandi bawaan (default), serta benteng Multi-Factor Authentication (MFA/2FA).',
                 'urutan' => 1,
             ]
         );
@@ -57,7 +57,7 @@ class DatabaseSeeder extends Seeder
             ['kode_kategori' => 'PHISHING'],
             [
                 'nama_kategori' => 'Deteksi Phishing & Rekayasa Sosial',
-                'deskripsi' => 'Identifikasi pesan penipuan berkedok akademik/beasiswa, berkas berbahaya (.apk), serta situs tiruan pencuri kredensial SIAKAD.',
+                'deskripsi' => 'Inspeksi anatomi URL tiruan portal SIMAK, deteksi manipulasi psikologis dan berkas berbahaya (.apk) di pesan instan, serta protokol verifikasi resmi ke Helpdesk/PUSTIPD.',
                 'urutan' => 2,
             ]
         );
@@ -65,8 +65,8 @@ class DatabaseSeeder extends Seeder
         $privasi = KategoriAncaman::query()->updateOrCreate(
             ['kode_kategori' => 'PRIVASI'],
             [
-                'nama_kategori' => 'Perlindungan Privasi Data & Media Sosial',
-                'deskripsi' => 'Pengendalian jejak digital pribadi, keamanan identitas mahasiswa (KTM/NIM), lokasi waktu nyata, dan pembatasan izin aplikasi di perangkat.',
+                'nama_kategori' => 'Perlindungan Privasi Digital & Media Sosial',
+                'deskripsi' => 'Pengendalian eksposur data identitas pribadi (KTM/NIM), mitigasi spear phishing akibat oversharing lokasi real-time, serta prinsip Least Privilege pada izin aplikasi.',
                 'urutan' => 3,
             ]
         );
@@ -74,76 +74,136 @@ class DatabaseSeeder extends Seeder
         $daftarModul = [
             [
                 'kategori_ancaman_id' => $sandi->id,
-                'judul_modul' => 'Arsitektur Kata Sandi Kuat & Benteng 2FA Akademik',
+                'judul_modul' => 'Arsitektur Kata Sandi Kuat, Bahaya Daur Ulang, & Benteng MFA/2FA',
                 'slug' => 'arsitektur-kata-sandi-kuat-dan-benteng-2fa',
-                'ringkasan' => 'Pelajari mengapa kombinasi tanggal lahir atau NIM sangat mudah ditebak, bahaya daur ulang sandi lintas layanan, dan cara kerja Autentikasi Dua Faktor (2FA).',
-                'estimasi_menit' => 4,
+                'ringkasan' => 'Kajian empiris mengapa kebiasaan mempertahankan sandi bawaan (default) dan daur ulang sandi memicu pengambilalihan akun SIMAK/E-Learning, serta strategi Passphrase >= 12 karakter dan MFA/2FA.',
+                'estimasi_menit' => 5,
                 'urutan' => 1,
                 'status_aktif' => true,
                 'konten_materi' => <<<'MATERI'
-### Mengapa Kata Sandi Mahasiswa Sering Dibobol?
-Banyak mahasiswa menggunakan pola kata sandi yang mudah ditebak seperti kombinasi **nama panggilan + NIM** atau **tanggal lahir** serta memakainya berulang kali untuk SIAKAD, email kampus (`@radenfatah.ac.id`), dan media sosial.
+### Ilusi Keamanan & Kebiasaan Berisiko Mahasiswa
+Kata sandi merupakan lapisan autentikasi pertama yang melindungi identitas akademik dan pribadi, namun paling sering melemah akibat kecenderungan pengguna mengutamakan kenyamanan dibanding keamanan (*convenience over security*). Banyak mahasiswa mengira modifikasi kecil pada kata sandi lama sudah cukup menghalau peretasan otomatis.
 
-Ketika satu platform pihak ketiga mengalami kebocoran data (*data breach*), penyerang menjalankan serangan **Credential Stuffing**—mencoba pasangan email dan sandi bocor tersebut secara otomatis ke portal akademik dan akun penting lainnya.
+> **Fakta Riset (Alqahtani, 2022; Bang et al., 2012; Ur et al., 2015, 2016):** Pada survei terhadap 450 mahasiswa, **39%** menggunakan ulang kata sandi lama untuk akun baru, **30%** cenderung memakai satu sandi tunggal lintas layanan, dan **66%** menilai penggunaan sandi panjang unik di tiap akun merepotkan. Literatur lain mencatat **80%** pengguna mempertahankan sandi lama bila memungkinkan (Bang et al., 2012), lebih dari **12%** menyisipkan tanggal lahir atau nomor HP, dan pengguna kerap keliru mengira tambahan 1 angka atau tanda `!` di akhir sandi sudah memadai (Ur et al., 2015, 2016).
 
-### Prinsip Kata Sandi Tangguh (Passphrase)
-1. **Panjang minimal 12 karakter:** Gunakan rangkaian 3–4 kata acak (*passphrase*) yang mudah diingat namun sulit ditebak mesin, contoh: `KopiPagi!KampusPalembang42`.
-2. **Satu Akun, Satu Kata Sandi Unik:** Jangan pernah menyamakan kata sandi SIAKAD/email institusi dengan akun game, e-commerce, atau situs tidak resmi.
-3. **Gunakan Password Manager:** Simpan kredensial secara terenkripsi alih-alih mencatatnya di catatan ponsel tanpa kunci.
+### Efek Domino Daur Ulang Sandi & Risiko Sandi Bawaan Kampus
+Ketika sebuah platform eksternal (seperti situs gim, forum, atau toko daring) mengalami kebocoran basis data (*data breach*), penyerang menjalankan serangan **Credential Stuffing**—menguji jutaan pasangan email dan kata sandi bocor tersebut secara otomatis ke layanan lain, termasuk portal akademik. Memodifikasi hanya 1–2 karakter dari kata sandi lama tetap sangat rentan ditembus algoritma mutasi kamus modern (Hodhod et al., 2023).
 
-### Peran Kritis Autentikasi Dua Faktor (2FA) & Kode OTP
-- **2FA berbasis Aplikasi Authenticator (TOTP)** lebih tahan penyadapan dibandingkan SMS biasa.
-- **Kode OTP bersifat rahasia mutlak:** Pihak kampus, dosen, admin IT, maupun bank **tidak pernah** meminta kode OTP melalui chat atau telepon. Memberikan OTP sama dengan menyerahkan kunci cadangan akun Anda.
+> **Kasus Kampus (SIMAK, E-Learning, & Silayar):** Di lingkungan kampus, kebiasaan mahasiswa yang **tidak segera mengganti kata sandi bawaan (*default*)** atau hanya menggunakan pola `NIM + tanggal lahir` pada akun **SIMAK**, **E-Learning**, dan **Silayar** sangat berisiko memicu penyalahgunaan akun—baik oleh pihak asing maupun rekan sendiri yang mengetahui pola kredensial dasar tersebut.
+
+### Standar Passphrase >= 12 Karakter & Password Manager
+Mengacu pada panduan keamanan autentikasi modern (Stobert & Biddle, 2014; Alqahtani, 2022), kata sandi yang tangguh wajib memenuhi prinsip berikut:
+1. **Panjang minimal 12 karakter:** Kombinasikan huruf besar, huruf kecil, angka, dan simbol menggunakan teknik **Passphrase** 3–4 kata acak yang mudah divisualisasikan namun memiliki entropi tinggi, misalnya: `SungaiMusi!74#Kampus`.
+2. **Satu Layanan, Satu Sandi Unik:** Pisahkan secara mutlak kata sandi akun **SIMAK / Silayar** dari kata sandi media sosial maupun layanan hiburan.
+3. **Gunakan Password Manager Terenkripsi:** Manfaatkan pengelola kata sandi terenkripsi agar Anda tidak terbebani menghafal puluhan kata sandi unik dan tidak menyimpannya di catatan terbuka.
+
+### Benteng Lapis Kedua: Multi-Factor Authentication (MFA/2FA)
+Mengutip Cheng & Wang (2022) serta Boonkrong (2021), kata sandi tunggal tidak lagi cukup untuk menjamin *identity assurance*. **Multi-Factor Authentication (MFA/2FA)** berbasis aplikasi autentikator (*Time-based One-Time Password* / TOTP) mewajibkan dua bukti independen (*sesuatu yang Anda ketahui* + *perangkat yang Anda kuasai*), sehingga menghalau pencurian kredensial sekaligus memberi peringatan dini saat ada percobaan masuk tidak sah.
+
+Meskipun sebagian mahasiswa mengeluhkan jeda waktu beberapa detik saat memasukkan kode MFA (Berry, 2023), hambatan mikro tersebut jauh lebih kecil dibanding kerugian pemulihan akun akademik yang diretas. Apabila Anda menerima kode OTP mendadak tanpa merasa login atau mendapati akses mencurigakan, **tolak setiap permintaan kode OTP** dan segera laporkan insiden melalui saluran resmi: **Admin SIMAK**, **Helpdesk**, **Admin Fakultas (FST)**, atau **PUSTIPD UIN Raden Fatah Palembang**.
+
+### Daftar Referensi (APA 7)
+- Alqahtani, H. (2022). Cybersecurity awareness based on software and E-mail security with statistical analysis. *Applied Sciences*, 12(5), 2589.
+- Bang, Y., Lee, D. J., Bae, Y. S., & Ahn, J. H. (2012). Improving information security management: An analysis of ID–password usage and a new login vulnerability measure. *International Journal of Information Management*, 32(5), 409–418.
+- Berry, H. (2023). Investigating student perceptions of multi-factor authentication in higher education. *Proceedings of the IEEE International Conference on Cyber Security and Digital Forensics (ISDFS)*.
+- Boonkrong, S. (2021). *Authentication and access control: Practical cryptography methods and tools*. Apress.
+- Cheng, Y., & Wang, H. (2022). Multi-factor authentication security evaluation in academic information systems. *Information*, 13(4), 192.
+- Hodhod, R., Wang, S., & Khan, S. (2023). Analyzing password mutation patterns against automated credential stuffing attacks. *Electronics*, 12(17), 3544.
+- Stobert, E., & Biddle, R. (2014). The password life cycle: User behaviour in managing passwords. *Proceedings of the Tenth USENIX Symposium on Usable Privacy and Security (SOUPS)*, 243–255.
+- Ur, B., Segreti, S. M., Bauer, L., Christin, N., Cranor, L. F., Komanduri, S., Kurilova, D., Mazurek, M. L., Melicher, W., & Shay, R. (2015). Measuring real-world accuracies and biases in modeling password guessability. *24th USENIX Security Symposium*, 463–481.
 MATERI,
             ],
             [
                 'kategori_ancaman_id' => $phishing->id,
-                'judul_modul' => 'Membongkar Phishing Kampus, File .APK & Domain Palsu',
-                'slug' => 'membongkar-phishing-kampus-apk-dan-domain-palsu',
-                'ringkasan' => 'Kenali ciri manipulasi psikologis (urgensi palsu), jebakan lampiran .apk di WhatsApp, dan mitos ikon gembok HTTPS pada halaman login SIAKAD tiruan.',
+                'judul_modul' => 'Deteksi Phishing, Anatomi URL Palsu, & Rekayasa Sosial',
+                'slug' => 'deteksi-phishing-dan-rekayasa-sosial',
+                'ringkasan' => 'Teknik inspeksi URL 10 detik untuk mengenali domain tiruan SIMAK ber-HTTPS, bahaya berkas .apk pada pesan WhatsApp, dan protokol verifikasi lintas kanal.',
                 'estimasi_menit' => 5,
                 'urutan' => 2,
                 'status_aktif' => true,
                 'konten_materi' => <<<'MATERI'
-### Anatomi Serangan Rekayasa Sosial di Lingkungan Kampus
-Pelaku *phishing* tidak meretas server secara langsung, melainkan memanipulasi emosi korban melalui:
-- **Rasa Mendesak (*Urgency*):** *"Akun SIAKAD Anda akan diblokir dalam 2 jam jika tidak verifikasi ulang!"*
-- **Iming-iming Hadiah/Beasiswa:** *"Selamat! Anda lolos pencairan bantuan UKT, unduh formulir terlampir."*
-- **Pencatutan Otoritas:** Mengatasnamakan Bagian Kemahasiswaan, Akademik, atau Pimpinan Fakultas dari nomor pribadi tidak resmi.
+### Mengapa Rekayasa Sosial Menyerang Naluri, Bukan Perangkat Lunak
+Rekayasa sosial (*social engineering*) adalah teknik manipulasi psikologis untuk memancing korban menyerahkan data rahasia atau menjalankan instruksi berbahaya melalui **phishing** (email/situs palsu), **smishing** (SMS/WhatsApp), **vishing** (panggilan telepon), hingga **spear phishing** yang ditargetkan secara personal. Dalam literatur perilaku siber, korban sering terjebak akibat *Overconfidence Syndrome*—merasa dirinya terlalu mahir untuk tertipu (Abbasi et al., 2016)—serta *Rasa Aman Semu* saat melihat tampilan visual yang tampak meyakinkan (Khudin et al., 2026).
 
-### Bahaya Berkas `.APK` di Pesan Instan
-Dokumen resmi pengumuman kampus selalu didistribusikan dalam format dokumen standar (seperti `.pdf`) atau melalui portal resmi kampus. Berkas berekstensi **`.apk`** (misalnya `Pengumuman_Beasiswa_2026.apk` atau `Undangan_Wisuda.apk`) adalah **paket instalasi aplikasi Android** yang dapat menyadap SMS OTP, notifikasi perbankan, dan kontak korban.
+> **Fakta Riset (Okokpujie et al., 2023; Mouncey & Ciobotaru, 2025; Scherb et al., 2023):** Sebanyak **65%** serangan *phishing* berawal dari mengeklik tautan di dalam pesan, **22,3%** menyasar platform media sosial, dan **lebih dari 60%** insiden kebocoran data melibatkan rekayasa sosial yang mengeksploitasi 6 pemicu psikologis utama: **Urgensi**, **Kelangkaan (*FOMO*)**, **Otoritas**, **Intimidasi**, **Bukti Sosial**, dan **Keakraban**.
 
-### Mitos Ikon Gembok HTTPS pada Halaman Login Palsu
-- Ikon gembok **`https://`** hanya menandakan jalur komunikasi terenkripsi antara browser dan server tujuan—**bukan jaminan situs tersebut resmi!**
-- Penipu dapat membuat sertifikat HTTPS gratis dalam hitungan menit pada domain tiruan seperti `siakad-radenfatah.xyz` atau `radenfatah-login.com`.
-- Selalu periksa **domain utama** sebelum mengetikkan NIM dan kata sandi: pastikan berada pada domain resmi institusi (`*.radenfatah.ac.id`).
+### Bedah Anatomi URL Palsu (Teknik Inspeksi 10 Detik)
+Eksperimen pelatihan inspeksi URL oleh Yasin et al. (2025/2026) membuktikan bahwa kebiasaan membaca struktur domain secara sistematis mampu meningkatkan akurasi deteksi *phishing* peserta dari **52–80%** menjadi **83,4–95,6%**. Sebelum memasukkan NIM dan kata sandi, periksa empat pola penipuan URL berikut:
+1. **Subdomain Umpan vs Domain Utama:** Pada alamat `https://simak.radenfatah.ac.id.verifikasi.xyz/login`, bagian `simak.radenfatah.ac.id` hanyalah subdomain umpan, sedangkan pemilik server sebenarnya adalah domain paling kanan sebelum garis miring pertama, yakni **`verifikasi.xyz`**.
+2. **Typosquatting (Pelesetan Ejaan):** Mengganti satu huruf agar sekilas identik di layar kecil, seperti `office356.com`, `amezon.com`, atau `radenfatab.ac.id`.
+3. **Alamat IP Murni atau Hosting Gratis:** Portal resmi kampus tidak pernah meminta kredensial melalui alamat angka IP mentah atau domain gratis seperti `.web.app`, `.online`, maupun `.xyz` (contoh: `simak-radenfatah.xyz`).
+4. **Mitos Ikon Gembok HTTPS:** Ikon gembok `https://` hanya berarti jalur komunikasi ke server tujuan dienkripsi—**bukan bukti bahwa situs tersebut milik UIN Raden Fatah Palembang**. Pelaku *phishing* dapat menerbitkan sertifikat HTTPS gratis dalam hitungan menit.
+
+### Modus Populer di Kampus & Risiko Perangkat Seluler
+Mahasiswa sangat sering mengakses informasi akademik dari ponsel di sela perkuliahan, sehingga kerentanan antarmuka seluler menjadi sasaran utama penipu.
+
+> **Kasus Kampus & Temuan Indonesia (Ramadhan et al., 2022; Rizzoni et al., 2022):** Tautan *phishing* berkedok bantuan kuota, verifikasi KRS **SIMAK**, atau pencairan beasiswa menyebar sangat cepat melalui penerusan pesan di grup WhatsApp angkatan dan media sosial. Pada perangkat seluler, layar yang sempit memotong alamat domain panjang dan meniadakan fitur *hover* pratinjau tautan—sehingga jebakan situs login palsu maupun lampiran berbahaya berekstensi **`.apk`** (aplikasi pencuri SMS OTP) menjadi berkali lipat lebih mematikan.
+
+### Protokol Verifikasi Lintas Kanal (Stop – Inspect – Verify)
+Adaptasi protokol pertahanan Rizzoni et al. (2022) yang selaras dengan prinsip *tabayyun* (verifikasi kritis terhadap sumber berita) mewajibkan tiga langkah disiplin:
+- **Stop (Tahan Reaksi Emosional):** Jangan pernah login ke **SIMAK**, **E-Learning**, atau **Silayar** dari tautan pesan bernada mengancam/mendesak. Buka peramban baru dan ketik alamat resmi `*.radenfatah.ac.id` secara mandiri.
+- **Inspect (Periksa Ekstensi & Domain):** Tolak mentah-mentah pembukaan atau pemasangan berkas **`.apk`** yang dikirim lewat pesan instan; pengumuman resmi akademik selalu berbentuk dokumen `.pdf` di portal resmi.
+- **Verify (Konfirmasi Lintas Kanal):** Bila menerima pesan meragukan yang mengatasnamakan kampus, konfirmasikan langsung ke **Helpdesk**, **Admin SIMAK**, **Admin Fakultas (FST)**, atau **PUSTIPD UIN Raden Fatah Palembang**.
+
+### Daftar Referensi (APA 7)
+- Abbasi, A., Zahedi, F. M., Zeng, D., & Chen, Y. (2016). Enhancing predictive analytics for anti-phishing by exploiting website genre information. *Journal of Management Information Systems*, 31(4), 109–157.
+- Khudin, A., Pratama, R., & Sari, D. P. (2026). Evaluasi kerentanan kognitif dan rasa aman semu mahasiswa terhadap situs phishing akademik. *RIGGS: Journal of Artificial Intelligence and Digital Business*, 4(4).
+- Mouncey, H., & Ciobotaru, A. (2025). Social engineering vectors targeting university students in digital ecosystems. *Journal of Economic Criminology*, 7.
+- Okokpujie, K., Kennedy, C. G., & Noma-Osaghae, E. (2023). Empirical analysis of student susceptibility to social engineering attacks. *International Journal of Safety and Security Engineering (IJSDP)*, 18(1).
+- Ramadhan, M. R., Saputra, H., & Nugroho, A. (2022). Analisis penyebaran phishing berkedok bantuan pendidikan di kalangan mahasiswa Indonesia. *KAMPRET Journal*, 1(2).
+- Rizzoni, F., Magalini, S., Casaroli, A., Mari, P., Dixon, M., & Coventry, L. (2022). Phishing simulation exercise in a large academic hospital and university setting. *Digital Health*, 8.
+- Scherb, C.,erse, L., & He, Y. (2023). Contemporary phishing delivery channels and messaging threat telemetry. *IEEE Access*, 11.
+- Yasin, A., Fatima, R., Liu, L., & Wang, J. (2026). Ten-second URL anatomy training for improving anti-phishing detection accuracy. *International Journal of Information Security*, 25, 32.
 MATERI,
             ],
             [
                 'kategori_ancaman_id' => $privasi->id,
-                'judul_modul' => 'Higiene Privasi Digital, Oversharing KTM & Izin Aplikasi',
-                'slug' => 'higiene-privasi-digital-oversharing-dan-izin-aplikasi',
-                'ringkasan' => 'Cara melindungi data identitas pribadi (PII) di media sosial, bahaya berbagi lokasi real-time, dan prinsip hak akses minimum pada aplikasi ponsel.',
+                'judul_modul' => 'Perlindungan Privasi Digital, Jejak Media Sosial, & Izin Aplikasi',
+                'slug' => 'perlindungan-privasi-data-dan-media-sosial',
+                'ringkasan' => 'Mematahkan bias optimisme di media sosial, mencegah spear phishing dari eksposur KTM/lokasi real-time, serta audit izin aplikasi dengan prinsip Least Privilege.',
                 'estimasi_menit' => 4,
                 'urutan' => 3,
                 'status_aktif' => true,
                 'konten_materi' => <<<'MATERI'
-### Risiko Oversharing Identitas Mahasiswa di Media Sosial
-Mengunggah foto **Kartu Tanda Mahasiswa (KTM)**, KTP, Kartu Rencana Studi (KRS), atau *boarding pass* secara publik membuka celah pencurian identitas (*identity theft*) dan *doxing*. Kombinasi nama lengkap, NIM, foto wajah, kode batang, dan tanggal lahir sering dipakai pelaku untuk:
-- Mengajukan reset akun atau rekayasa sosial ke layanan administrasi.
-- Menyalahgunakan identitas pada layanan keuangan digital.
+### Mematahkan Bias Optimisme: Data Mahasiswa Sangat Bernilai
+Privasi digital adalah kendali penuh seseorang atas siapa, kapan, dan sejauh mana pihak lain diizinkan mengakses informasi pribadinya di ruang siber (Alqahtani, 2022). Banyak mahasiswa mengabaikan pengaturan privasi karena terjebak anggapan keliru bahwa hanya pejabat atau tokoh besar yang diincar penjahat siber.
 
-### Jejak Lokasi Waktu Nyata (*Real-Time Geotagging*)
-Membagikan lokasi kos atau tempat keberadaan secara *real-time* di cerita publik memudahkan pihak asing memetakan rutinitas harian Anda. Jika ingin mengunggah momen kegiatan, lakukan *posting* setelah meninggalkan lokasi (*delayed posting*) atau batasi audiens ke teman dekat.
+> **Fakta Riset (Haque et al., 2023; Alqahtani, 2022):** Meskipun sekitar **60%** mahasiswa meragukan keamanan datanya di media sosial, hingga **80%** terjebak **bias optimisme** karena merasa perangkat atau akunnya *"tidak bernilai bagi peretas"*. Selain itu, **27%** masih menilai wajar mengunggah foto pribadi secara terbuka, **25%** menerima permintaan pertemanan orang asing tanpa verifikasi, dan **23%** mencantumkan seluruh informasi pribadi secara publik di profil.
 
-### Prinsip *Least Privilege* pada Izin Aplikasi (*App Permissions*)
-Sebelum menekan tombol **Izinkan (*Allow*)** saat memasang aplikasi baru, tanyakan relevansi fungsinya:
-- Aplikasi kalkulator atau pengedit filter foto **tidak membutuhkan** izin akses **Daftar Kontak, Log Panggilan, dan Baca SMS**.
-- Cabut izin berlebihan di pengaturan privasi ponsel dan hanya unduh aplikasi dari toko aplikasi resmi dengan meninjau reputasi pengembangnya.
+### Bagaimana Oversharing Memicu Spear Phishing & Pencurian Identitas
+Merujuk Mouncey & Ciobotaru (2025) serta literatur *Personally Identifiable Information* (PII), unggahan terbuka di media sosial seperti foto **Kartu Tanda Mahasiswa (KTM)**, KTP, lembar KRS **SIMAK**, tanggal lahir, lokasi tempat tinggal *real-time*, dan jadwal kuliah dipanen secara sistematis oleh pelaku kejahatan siber. Potongan informasi tersebut dirangkai untuk menyusun serangan **spear phishing** yang sangat meyakinkan atau menebak pertanyaan keamanan pemulihan akun.
+
+Literatur keamanan privasi (Armas & Taherdoost, 2025; Kurniawan et al., 2023) merangkum tiga dampak serius kebocoran PII mahasiswa:
+1. **Pencurian Identitas (*Identity Theft*):** Penyalahgunaan foto dokumen identitas untuk registrasi pinjaman daring ilegal atau penipuan atas nama korban.
+2. **Kerugian Finansial & Pengambilalihan Akun:** Pembobolan akses email, dompet digital, hingga akun akademik **SIMAK / Silayar**.
+3. **Kerusakan Reputasi Akademik-Profesional & *Doxing*:** Penyebaran alamat kos dan data keluarga yang mengancam keselamatan fisik.
+
+### Prinsip Least Privilege pada Izin Aplikasi & Keamanan Peramban
+Saat memasang aplikasi baru di ponsel, terapkan prinsip **Least Privilege** atau hak akses minimum (Armas & Taherdoost, 2025): berikan hanya izin yang mutlak dibutuhkan oleh fungsi inti aplikasi. Aplikasi pengedit foto, pembaca PDF, atau kalkulator **wajib ditolak** apabila meminta izin sensitif seperti **Baca & Kirim SMS**, **Daftar Kontak**, atau **Lokasi Presisi di Latar Belakang**, karena izin tersebut lazim disalahgunakan *spyware* untuk menyadap SMS OTP.
+
+Padukan disiplin izin aplikasi tersebut dengan **Browser Hygiene** (Alqahtani, 2022): perbarui peramban secara berkala, hindari memasang ekstensi pihak ketiga tidak resmi yang dapat membaca sesi login **SIMAK / E-Learning**, serta periksa dan keluarkan (*logout*) riwayat sesi aktif di perangkat umum.
+
+### Daftar Periksa Audit Privasi 5 Menit (Coping Appraisal)
+Mengacu pada kerangka *Protection Motivation Theory* khususnya penguatan *Coping Appraisal* (kemampuan bertindak praktis pengguna; Wong et al., 2022; Ardhiyasa & Syamsuar, 2025), lakukan empat langkah audit mandiri dalam 5 menit ini:
+1. **Kunci Visibilitas & Matikan Geotag Otomatis:** Ubah visibilitas akun media sosial pribadi dari publik ke terbatas dan tunda unggahan lokasi hingga Anda meninggalkan tempat tersebut (*delayed posting*).
+2. **Bersihkan Dokumen Identitas:** Hapus unggahan lama yang memperlihatkan foto KTM, KTP, nomor NIM/barcode utuh, atau kode QR tiket perjalanan.
+3. **Audit Izin Ponsel:** Buka menu *Manajer Izin* di ponsel dan ubah izin lokasi aplikasi menjadi *"Hanya saat aplikasi digunakan"* serta cabut akses SMS/Kontak dari aplikasi non-komunikasi.
+4. **Kenali Jalur Pelaporan:** Gunakan fitur pelaporan penyalahgunaan identitas di tiap platform, dan segera koordinasikan dengan **Helpdesk**, **Admin Fakultas (FST)**, atau **PUSTIPD UIN Raden Fatah Palembang** bila kebocoran menyangkut kredensial kampus.
+
+### Daftar Referensi (APA 7)
+- Alqahtani, H. (2022). Cybersecurity awareness based on software and E-mail security with statistical analysis. *Applied Sciences*, 12(5), 2589.
+- Ardhiyasa, Y., & Syamsuar, D. (2025). Evaluating information security awareness and coping appraisal among university students. *Proceedings of the IEEE International Conference on Electrical Engineering, Computer Science and Informatics (EECSI)*.
+- Armas, R., & Taherdoost, H. (2025). Mobile application permission risks and personal data protection practices. *Information*, 16(5), 336.
+- Haque, A. B., Bhuiyan, M., & Islam, A. K. M. N. (2023). Optimism bias and privacy disclosure behavior on social networking sites among young adults. *Proceedings of the IEEE International Conference on Emerging Technologies and Networks (ETNCC)*.
+- Kurniawan, Y., Santoso, H. B., & Putra, P. O. H. (2023). Personal data protection awareness and digital footprint risks among Indonesian higher education students. *Sustainability*, 15(4).
+- Mouncey, H., & Ciobotaru, A. (2025). Social engineering vectors targeting university students in digital ecosystems. *Journal of Economic Criminology*, 7.
+- Wong, L. W., Lee, V. H., Tan, G. W. H., Ooi, K. B., & Sohal, A. (2022). The role of cybersecurity and protection motivation theory in digital privacy behavior. *International Journal of Information Management*, 66.
 MATERI,
             ],
         ];
+
+        $slugAktif = array_column($daftarModul, 'slug');
+        ModulEdukasi::query()->whereNotIn('slug', $slugAktif)->delete();
 
         foreach ($daftarModul as $dataModul) {
             ModulEdukasi::query()->updateOrCreate(
@@ -156,217 +216,217 @@ MATERI,
             [
                 'kategori_ancaman_id' => $sandi->id,
                 'kode_skenario' => 'SIM-01',
-                'judul_skenario' => 'Evaluasi Kekuatan & Pemakaian Ulang Kata Sandi SIAKAD',
+                'judul_skenario' => 'Risiko Kata Sandi Bawaan (Default) & Daur Ulang Sandi SIMAK',
                 'tipe_tampilan' => 'uji_sandi',
-                'pengirim_tiruan' => 'Portal Keamanan Akun Akademik',
-                'url_tiruan' => 'https://akun.radenfatah.ac.id/pengaturan-sandi',
-                'narasi_kasus' => 'Anda diminta memperbarui kata sandi portal akademik SIAKAD. Saat ini Anda terbiasa memakai kata sandi "rafly2005" yang juga dipakai pada akun media sosial dan toko daring agar tidak mudah lupa. Manakah keputusan pengelolaan kata sandi yang paling aman?',
-                'catatan_indikator' => 'Indikator kunci: (1) Kata sandi pendek berbasis nama + tahun lahir sangat rentan terhadap brute-force/dictionary attack; (2) Pemakaian ulang kata sandi (password reuse) lintas layanan berisiko terkena credential stuffing jika salah satu situs bocor; (3) Passphrase unik >= 12 karakter dengan kombinasi huruf besar, kecil, angka, dan simbol adalah standar aman.',
+                'pengirim_tiruan' => 'Konsol Keamanan Akun SIMAK & Silayar',
+                'url_tiruan' => 'https://simak.radenfatah.ac.id/pengaturan-sandi',
+                'narasi_kasus' => 'Sejak semester awal, Anda belum pernah mengganti kata sandi bawaan (default) akun SIMAK dan Silayar yang masih berpola NIM + tanggal lahir, serta memakai variasi sandi yang sama ("rafly2005") untuk akun E-Learning dan gim daring agar mudah diingat. Manakah tindakan pengelolaan kata sandi yang paling aman?',
+                'catatan_indikator' => 'Indikator kunci: (1) Mempertahankan kata sandi bawaan (default) atau pola NIM + tanggal lahir membuka celah penyalahgunaan akun SIMAK/Silayar oleh rekan maupun pihak luar; (2) Daur ulang sandi lintas layanan memicu credential stuffing; (3) Segera ganti sandi default dengan passphrase unik >= 12 karakter, dan laporkan ke Admin SIMAK atau PUSTIPD UIN Raden Fatah Palembang bila terjadi akses tidak sah.',
                 'urutan' => 1,
                 'opsi' => [
                     [
                         'label_opsi' => 'A',
-                        'teks_tindakan' => 'Tetap memakai variasi "Rafly2005!" untuk SIAKAD dan seluruh akun media sosial supaya seragam dan mudah diingat.',
+                        'teks_tindakan' => 'Tetap memakai sandi bawaan atau hanya menambahkan tanda "!" di akhir ("Rafly2005!") untuk SIMAK, E-Learning, dan akun gim agar seragam.',
                         'adalah_benar' => false,
                         'bobot_skor' => 15,
-                        'penjelasan_umpan_balik' => 'Kurang tepat. Walaupun ada huruf kapital dan tanda seru, memakai satu sandi yang sama di banyak layanan membuat akun SIAKAD ikut terancam bila akun pihak ketiga mengalami kebocoran data.',
+                        'penjelasan_umpan_balik' => 'Kurang tepat. Modifikasi 1–2 karakter pada sandi lama yang didaur ulang tetap mudah ditebak algoritma mutasi credential stuffing apabila salah satu situs eksternal mengalami kebocoran data.',
                     ],
                     [
                         'label_opsi' => 'B',
-                        'teks_tindakan' => 'Mengganti sandi menjadi NIM lengkap "24021450028" khusus untuk SIAKAD saja.',
+                        'teks_tindakan' => 'Mengganti sandi menjadi NIM lengkap "24021450028" khusus untuk SIMAK dan Silayar saja.',
                         'adalah_benar' => false,
                         'bobot_skor' => 0,
-                        'penjelasan_umpan_balik' => 'Berbahaya! NIM adalah informasi publik yang diketahui teman sekelas dan tercantum di daftar hadir, sehingga sangat mudah ditebak dalam hitungan detik.',
+                        'penjelasan_umpan_balik' => 'Berbahaya! NIM adalah data terbuka di daftar hadir kelas sehingga rekan maupun pihak asing dapat langsung masuk dan mengubah KRS atau data akademik Anda.',
                     ],
                     [
                         'label_opsi' => 'C',
-                        'teks_tindakan' => 'Membuat passphrase unik khusus SIAKAD minimal 12 karakter (misal: "SungaiMusi#Senja94Kampus") dan menyimpannya di Password Manager.',
+                        'teks_tindakan' => 'Segera mengganti sandi default dengan passphrase unik khusus SIMAK minimal 12 karakter (misal: "SungaiMusi!74#Kampus") dan menyimpannya di Password Manager.',
                         'adalah_benar' => true,
                         'bobot_skor' => 100,
-                        'penjelasan_umpan_balik' => 'Tepat sekali! Passphrase panjang yang unik untuk SIAKAD menghentikan risiko credential stuffing sekaligus tahan terhadap serangan tebakan otomatis.',
+                        'penjelasan_umpan_balik' => 'Tepat sekali! Mengganti kata sandi bawaan dengan passphrase panjang yang unik menutup celah tebakan rekan sekaligus menghentikan efek domino credential stuffing.',
                     ],
                     [
                         'label_opsi' => 'D',
-                        'teks_tindakan' => 'Membuat sandi acak lalu menuliskannya di bio profil akun kedua atau mengirimkannya ke grup chat agar mudah dicari.',
+                        'teks_tindakan' => 'Membuat sandi baru lalu membagikannya ke grup obrolan kelas supaya teman bisa membantu mengisi KRS di SIMAK.',
                         'adalah_benar' => false,
-                        'bobot_skor' => 10,
-                        'penjelasan_umpan_balik' => 'Tidak aman. Menyimpan kata sandi dalam teks terbuka di ruang obrolan atau profil daring membuka celah akses tidak sah.',
+                        'bobot_skor' => 5,
+                        'penjelasan_umpan_balik' => 'Tidak aman. Membagikan kredensial SIMAK di ruang obrolan melanggar prinsip kerahasiaan akun dan berisiko disalahgunakan kapan saja.',
                     ],
                 ],
             ],
             [
                 'kategori_ancaman_id' => $sandi->id,
                 'kode_skenario' => 'SIM-02',
-                'judul_skenario' => 'Pengaturan 2FA & Permintaan Kode OTP Mendadak',
+                'judul_skenario' => 'Pengaturan MFA/2FA & Permintaan Kode OTP Sinkronisasi SIMAK',
                 'tipe_tampilan' => 'uji_sandi',
-                'pengirim_tiruan' => 'Helpdesk TI Kampus (Telepon / Chat Masuk)',
+                'pengirim_tiruan' => 'Pesan Masuk Mengaku Petugas Teknis Kampus',
                 'url_tiruan' => 'https://sso.radenfatah.ac.id/keamanan-2fa',
-                'narasi_kasus' => 'Tiba-tiba ponsel Anda menerima kode OTP 6 digit untuk masuk ke email institusi @radenfatah.ac.id. Satu menit kemudian, seseorang mengaku staf Helpdesk TI menghubungi Anda dan meminta kode 6 digit tersebut dengan alasan "sinkronisasi pemeliharaan server SIAKAD". Apa tindakan Anda?',
-                'catatan_indikator' => 'Indikator kunci: (1) Munculnya kode OTP tanpa aktivitas login Anda menandakan kata sandi utama kemungkinan sudah diketahui pihak lain; (2) Staf TI resmi tidak pernah meminta kode OTP pengguna; (3) Tindakan tepat adalah menolak permintaan, segera mengganti kata sandi, dan mengaktifkan 2FA berbasis aplikasi Authenticator.',
+                'narasi_kasus' => 'Tiba-tiba ponsel Anda menerima kode OTP 6 digit saat Anda sedang tidak membuka akun. Satu menit kemudian, seseorang menghubungi Anda mengaku petugas teknis dan meminta kode 6 digit tersebut dengan alasan "sinkronisasi pemeliharaan akun SIMAK dan E-Learning". Apa keputusan Anda?',
+                'catatan_indikator' => 'Indikator kunci: (1) Munculnya OTP tanpa aktivitas login Anda menandakan kata sandi utama sudah diketahui pihak lain; (2) Petugas Helpdesk, Admin SIMAK, Admin Fakultas (FST), maupun PUSTIPD tidak pernah meminta kode OTP mahasiswa; (3) Tolak permintaan, ganti sandi, aktifkan MFA Authenticator, dan laporkan ke saluran resmi PUSTIPD/Helpdesk.',
                 'urutan' => 2,
                 'opsi' => [
                     [
                         'label_opsi' => 'A',
-                        'teks_tindakan' => 'Segera menyebutkan kode OTP 6 digit tersebut agar proses sinkronisasi akun kampus tidak terkendala.',
+                        'teks_tindakan' => 'Segera menyebutkan kode OTP 6 digit tersebut agar proses sinkronisasi akun SIMAK tidak terhambat.',
                         'adalah_benar' => false,
                         'bobot_skor' => 0,
-                        'penjelasan_umpan_balik' => 'Sangat berisiko! Memberikan kode OTP berarti mengizinkan penyerang mengambil alih akun email institusi Anda secara penuh.',
+                        'penjelasan_umpan_balik' => 'Sangat berbahaya! Menyerahkan kode OTP berarti mengizinkan pelaku melewati benteng MFA/2FA dan mengambil alih akun Anda sepenuhnya.',
                     ],
                     [
                         'label_opsi' => 'B',
-                        'teks_tindakan' => 'Menolak memberikan kode OTP, menutup komunikasi, segera mengganti kata sandi email kampus, dan memastikan 2FA Authenticator aktif.',
+                        'teks_tindakan' => 'Menolak memberikan OTP, menutup komunikasi, segera mengganti kata sandi akun, memastikan MFA Authenticator aktif, dan melapor ke Helpdesk/PUSTIPD.',
                         'adalah_benar' => true,
                         'bobot_skor' => 100,
-                        'penjelasan_umpan_balik' => 'Keputusan sangat tepat! OTP yang masuk tiba-tiba merupakan sinyal bahwa sandi Anda sedang dicoba pihak lain. Menolak memberikan OTP dan mengganti sandi langsung memutus serangan.',
+                        'penjelasan_umpan_balik' => 'Keputusan sangat tepat! OTP mendadak adalah peringatan dini bahwa sandi utama Anda bocor. Menolak memberikan OTP, mengganti sandi, dan melapor ke Helpdesk/PUSTIPD memutus serangan secara tuntas.',
                     ],
                     [
                         'label_opsi' => 'C',
-                        'teks_tindakan' => 'Mematikan fitur 2FA di pengaturan akun supaya tidak terganggu notifikasi OTP lagi.',
+                        'teks_tindakan' => 'Menonaktifkan fitur 2FA di pengaturan akun karena merasa terganggu oleh jeda waktu dan notifikasi OTP.',
                         'adalah_benar' => false,
                         'bobot_skor' => 5,
-                        'penjelasan_umpan_balik' => 'Salah langkah. Mematikan 2FA justru menghilangkan lapisan pelindung terakhir yang baru saja menyelamatkan akun Anda.',
+                        'penjelasan_umpan_balik' => 'Salah langkah. Mematikan 2FA justru meruntuhkan lapisan pertahanan kedua yang baru saja menyelamatkan akun Anda dari pembobolan.',
                     ],
                     [
                         'label_opsi' => 'D',
-                        'teks_tindakan' => 'Mengirimkan tangkapan layar SMS OTP untuk menanyakan apakah pesan tersebut benar dari sistem mereka.',
+                        'teks_tindakan' => 'Mengirimkan tangkapan layar kode OTP tersebut kepada penelepon untuk memastikan apakah pesannya asli.',
                         'adalah_benar' => false,
                         'bobot_skor' => 0,
-                        'penjelasan_umpan_balik' => 'Berbahaya! Tangkapan layar tetap memperlihatkan angka kode OTP aktif yang langsung dapat dipakai pelaku untuk masuk.',
+                        'penjelasan_umpan_balik' => 'Berbahaya! Tangkapan layar tetap memperlihatkan 6 digit kode OTP aktif yang langsung dapat dimasukkan pelaku dalam hitungan detik.',
                     ],
                 ],
             ],
             [
                 'kategori_ancaman_id' => $phishing->id,
                 'kode_skenario' => 'SIM-03',
-                'judul_skenario' => 'Pesan WhatsApp Pengumuman Beasiswa Berlampir File .APK',
+                'judul_skenario' => 'Pesan WhatsApp Pengumuman Beasiswa Berlampir Berkas .APK',
                 'tipe_tampilan' => 'pesan_chat',
-                'pengirim_tiruan' => '+62 813-9900-4412 (Admin Beasiswa Rektorat)',
+                'pengirim_tiruan' => '+62 813-9900-4412 (Admin Beasiswa Kampus)',
                 'url_tiruan' => 'Lampiran: Daftar_Penerima_Beasiswa_UINRF_2026.apk (4.8 MB)',
-                'narasi_kasus' => 'Anda menerima pesan WhatsApp dari nomor tidak dikenal berfoto logo kampus: "Selamat! NIM Anda terdaftar sebagai kandidat pencairan Beasiswa Prestasi Semester Genap. Batas konfirmasi pukul 15.00 WIB hari ini. Silakan buka daftar nama & cetak bukti melalui file Daftar_Penerima_Beasiswa_UINRF_2026.apk terlampir." Bagaimana respons Anda?',
-                'catatan_indikator' => 'Indikator kunci: (1) Nomor pribadi tidak dikenal mencatut instansi kampus; (2) Tekanan waktu mendesak (batas pukul 15.00 WIB); (3) Ekstensi berkas .apk adalah installer aplikasi berbahaya (malware pencuri SMS/OTP), bukan dokumen pengumuman resmi (.pdf).',
+                'narasi_kasus' => 'Anda menerima pesan terusan di WhatsApp dari nomor pribadi tidak dikenal berfoto logo kampus: "Selamat! NIM Anda terdaftar dalam kuota pencairan Bantuan Beasiswa Semester Ini. Batas konfirmasi pukul 15.00 WIB hari ini agar dana tidak hangus. Buka daftar penerima & cetak bukti melalui berkas Daftar_Penerima_Beasiswa_UINRF_2026.apk terlampir." Bagaimana respons Anda?',
+                'catatan_indikator' => 'Indikator kunci: (1) Nomor pribadi tidak dikenal mencatut otoritas kampus disertai tekanan urgensi & kelangkaan (batas pukul 15.00 WIB); (2) Ekstensi .apk adalah paket instalasi aplikasi Android berbahaya (malware penyadap SMS OTP), bukan dokumen resmi (.pdf); (3) Lakukan verifikasi lintas kanal ke Admin Fakultas (FST), bagian Kemahasiswaan resmi, atau Helpdesk/PUSTIPD.',
                 'urutan' => 3,
                 'opsi' => [
                     [
                         'label_opsi' => 'A',
-                        'teks_tindakan' => 'Mengunduh dan menginstal file .apk tersebut karena takut kehilangan kuota beasiswa sebelum pukul 15.00 WIB.',
+                        'teks_tindakan' => 'Mengunduh dan menginstal berkas .apk tersebut segera agar kuota beasiswa tidak hangus sebelum pukul 15.00 WIB.',
                         'adalah_benar' => false,
                         'bobot_skor' => 0,
-                        'penjelasan_umpan_balik' => 'Berbahaya! Menginstal berkas .apk dari pesan instan dapat menanamkan trojan penyadap SMS OTP dan menguras akun keuangan di ponsel Anda.',
+                        'penjelasan_umpan_balik' => 'Berbahaya! Menginstal berkas .apk dari pesan instan dapat menanamkan malware pencuri SMS OTP dan menguras rekening maupun akun digital di ponsel Anda.',
                     ],
                     [
                         'label_opsi' => 'B',
-                        'teks_tindakan' => 'Meneruskan pesan beserta file .apk ke grup WhatsApp angkatan agar teman-teman lain ikut mengecek namanya.',
+                        'teks_tindakan' => 'Meneruskan pesan beserta berkas .apk tersebut ke grup WhatsApp angkatan supaya teman-teman lain ikut mencobanya.',
                         'adalah_benar' => false,
                         'bobot_skor' => 5,
-                        'penjelasan_umpan_balik' => 'Kurang bijak. Meneruskan file .apk mentah ke grup justru berpotensi membuat rekan mahasiswa lain menjadi korban malware.',
+                        'penjelasan_umpan_balik' => 'Berisiko tinggi. Meneruskan berkas .apk tanpa verifikasi memperluas rantai infeksi malware ke rekan satu angkatan.',
                     ],
                     [
                         'label_opsi' => 'C',
-                        'teks_tindakan' => 'Tidak mengunduh file .apk, memverifikasi informasi beasiswa melalui situs/kanal resmi kampus, serta memblokir & melaporkan nomor pengirim.',
+                        'teks_tindakan' => 'Menolak mengunduh berkas .apk, memverifikasi pengumuman lewat portal resmi atau Admin Fakultas (FST)/Helpdesk, serta memblokir nomor pengirim.',
                         'adalah_benar' => true,
                         'bobot_skor' => 100,
-                        'penjelasan_umpan_balik' => 'Tepat sekali! Anda mengenali ekstensi berbahaya .apk dan taktik urgensi palsu, serta memverifikasi informasi hanya dari kanal resmi institusi.',
+                        'penjelasan_umpan_balik' => 'Tepat sekali! Anda menerapkan protokol Stop–Inspect–Verify: mengenali ekstensi berbahaya .apk, tidak terpancing urgensi palsu, dan memverifikasi ke Admin Fakultas/kanal resmi.',
                     ],
                     [
                         'label_opsi' => 'D',
-                        'teks_tindakan' => 'Membalas pesan dengan mengirimkan foto KTM, buku tabungan, dan nomor HP aktif untuk konfirmasi manual.',
+                        'teks_tindakan' => 'Membalas pesan dengan mengirimkan foto KTM, nomor rekening, dan sandi Silayar untuk pencairan manual.',
                         'adalah_benar' => false,
-                        'bobot_skor' => 10,
-                        'penjelasan_umpan_balik' => 'Berisiko tinggi. Mengirimkan data pribadi dan perbankan ke nomor penipu membuka peluang penipuan lanjutan dan pencurian identitas.',
+                        'bobot_skor' => 5,
+                        'penjelasan_umpan_balik' => 'Sangat berisiko. Menyerahkan PII, data perbankan, dan kredensial Silayar ke nomor penipu memicu pencurian identitas serta pengambilalihan akun.',
                     ],
                 ],
             ],
             [
                 'kategori_ancaman_id' => $phishing->id,
                 'kode_skenario' => 'SIM-04',
-                'judul_skenario' => 'Halaman Login SIAKAD Palsu Ber-HTTPS di Domain Tiruan',
+                'judul_skenario' => 'Halaman Login SIMAK Palsu Ber-HTTPS pada Domain Tiruan',
                 'tipe_tampilan' => 'halaman_login',
-                'pengirim_tiruan' => 'Notifikasi Email: Verifikasi KRS Mahasiswa',
-                'url_tiruan' => 'https://siakad-radenfatah.xyz/auth/login-mahasiswa',
-                'narasi_kasus' => 'Anda mengeklik tautan dari email bertajuk "Sinkronisasi KRS Wajib" dan diarahkan ke halaman login berdesain identik dengan SIAKAD UIN Raden Fatah. Pada bilah alamat browser terlihat ikon gembok aman dan alamat "https://siakad-radenfatah.xyz/auth/login-mahasiswa" yang meminta NIM serta kata sandi SIAKAD. Apa yang Anda lakukan?',
-                'catatan_indikator' => 'Indikator kunci: (1) Domain "siakad-radenfatah.xyz" adalah domain tiruan (look-alike domain), bukan domain resmi akademik (*.radenfatah.ac.id); (2) Ikon gembok HTTPS hanya mengenkripsi koneksi ke server penyerang dan tidak menjamin keaslian pemilik situs.',
+                'pengirim_tiruan' => 'Pesan Mendesak: Verifikasi Ulang Akun SIMAK & KRS',
+                'url_tiruan' => 'https://simak-radenfatah.xyz/auth/login-mahasiswa',
+                'narasi_kasus' => 'Anda mengeklik tautan dari pesan bertajuk "Pemutakhiran Wajib Akun SIMAK" dan diarahkan ke halaman login yang tampak identik dengan portal akademik kampus. Pada bilah alamat peramban terlihat ikon gembok HTTPS dan alamat "https://simak-radenfatah.xyz/auth/login-mahasiswa" yang meminta NIM serta kata sandi SIMAK. Apa tindakan Anda?',
+                'catatan_indikator' => 'Indikator kunci: (1) Domain utama "simak-radenfatah.xyz" menggunakan ekstensi domain murah (.xyz) di luar domain resmi institusi (*.radenfatah.ac.id); (2) Ikon gembok HTTPS hanya mengenkripsi jalur ke server pelaku dan bukan bukti situs resmi; (3) Tutup halaman, akses SIMAK secara mandiri, dan laporkan tautan palsu ke Admin SIMAK atau PUSTIPD UIN Raden Fatah Palembang.',
                 'urutan' => 4,
                 'opsi' => [
                     [
                         'label_opsi' => 'A',
-                        'teks_tindakan' => 'Langsung memasukkan NIM dan kata sandi SIAKAD karena sudah ada ikon gembok HTTPS dan tampilannya persis sama.',
+                        'teks_tindakan' => 'Langsung memasukkan NIM dan kata sandi SIMAK karena sudah terdapat ikon gembok HTTPS dan desainnya persis portal kampus.',
                         'adalah_benar' => false,
                         'bobot_skor' => 0,
-                        'penjelasan_umpan_balik' => 'Keliru! Sertifikat HTTPS gratis sangat mudah dipasang oleh pelaku phishing. Begitu Anda menekan Masuk, NIM dan sandi langsung terekam di server penipu.',
+                        'penjelasan_umpan_balik' => 'Keliru! Rasa aman semu akibat ikon gembok HTTPS sangat berbahaya—begitu Anda menekan tombol login, NIM dan kata sandi SIMAK langsung terekam di server penyerang.',
                     ],
                     [
                         'label_opsi' => 'B',
-                        'teks_tindakan' => 'Menutup tab situs tiruan tersebut, tidak mengetikkan kredensial apa pun, lalu mengakses SIAKAD dengan mengetik alamat resmi berakhiran .radenfatah.ac.id secara mandiri.',
+                        'teks_tindakan' => 'Menutup tab situs tiruan tanpa mengisi data apa pun, mengetik alamat resmi SIMAK (*.radenfatah.ac.id) secara mandiri, dan melaporkan URL palsu tersebut ke Admin SIMAK/PUSTIPD.',
                         'adalah_benar' => true,
                         'bobot_skor' => 100,
-                        'penjelasan_umpan_balik' => 'Luar biasa! Anda jeli memeriksa nama domain utama (.xyz vs .radenfatah.ac.id) dan tidak terkecoh oleh tampilan visual maupun ikon gembok HTTPS.',
+                        'penjelasan_umpan_balik' => 'Luar biasa! Anda membedah domain utama (.xyz vs .radenfatah.ac.id), tidak terkecoh mitos HTTPS, serta melindungi sivitas lain dengan melaporkannya ke Admin SIMAK/PUSTIPD.',
                     ],
                     [
                         'label_opsi' => 'C',
-                        'teks_tindakan' => 'Mencoba login menggunakan akun email utama Google terlebih dahulu pada halaman tersebut.',
+                        'teks_tindakan' => 'Mencoba masuk menggunakan email Gmail utama dan kata sandi pribadi terlebih dahulu pada formulir tersebut.',
                         'adalah_benar' => false,
                         'bobot_skor' => 0,
-                        'penjelasan_umpan_balik' => 'Sama berbahayanya! Memasukkan kredensial akun utama di halaman phishing justru menyerahkan akses email pribadi Anda ke pelaku.',
+                        'penjelasan_umpan_balik' => 'Sama berbahayanya! Memasukkan kredensial akun email utama pada situs phishing justru menyerahkan kunci pemulihan seluruh akun digital Anda kepada pelaku.',
                     ],
                     [
                         'label_opsi' => 'D',
-                        'teks_tindakan' => 'Memasukkan NIM asli dan kata sandi lama untuk mengetes apakah situs tersebut benar-benar terhubung ke kampus.',
+                        'teks_tindakan' => 'Memasukkan NIM asli beserta kata sandi E-Learning atau Silayar untuk mengetes apakah formulir tersebut terhubung ke kampus.',
                         'adalah_benar' => false,
-                        'bobot_skor' => 20,
-                        'penjelasan_umpan_balik' => 'Kurang aman. Situs phishing biasanya tetap menerima input apa pun, dan kata sandi lama masih mengungkapkan pola pembuatan kata sandi Anda.',
+                        'bobot_skor' => 15,
+                        'penjelasan_umpan_balik' => 'Tidak aman. Situs phishing tetap merekam setiap masukan yang diketikkan sehingga kredensial E-Learning atau Silayar Anda ikut bocor.',
                     ],
                 ],
             ],
             [
                 'kategori_ancaman_id' => $privasi->id,
                 'kode_skenario' => 'SIM-05',
-                'judul_skenario' => 'Unggahan Foto KTM & Lokasi Real-Time di Media Sosial Publik',
+                'judul_skenario' => 'Oversharing Foto KTM & Lokasi Kos Real-Time di Media Sosial Publik',
                 'tipe_tampilan' => 'privasi_akun',
-                'pengirim_tiruan' => 'Antarmuka Unggah Cerita Media Sosial (@mahasiswa_uinrf)',
+                'pengirim_tiruan' => 'Antarmuka Unggah Cerita Publik (@mahasiswa_si_uinrf)',
                 'url_tiruan' => 'https://sosmed.id/unggah-cerita-publik',
-                'narasi_kasus' => 'Untuk merayakan kelulusan seleksi kepanitiaan kampus, Anda hendak mengunggah foto Kartu Tanda Mahasiswa (KTM) yang menampilkan nama lengkap, NIM, barcode, serta menandai titik lokasi alamat tempat kos secara real-time pada akun media sosial berstatus Publik. Langkah mana yang paling menjaga privasi digital Anda?',
-                'catatan_indikator' => 'Indikator kunci: (1) Foto KTM memuat PII (Personally Identifiable Information) dan kode identifikasi yang rawan disalahgunakan untuk pencurian identitas; (2) Geotagging lokasi kos secara real-time di akun publik membahayakan keamanan fisik pribadi.',
+                'narasi_kasus' => 'Untuk merayakan kelulusan seleksi kepanitiaan fakultas, Anda hendak mengunggah foto Kartu Tanda Mahasiswa (KTM) beserta lembar KRS SIMAK yang memperlihatkan nama lengkap, NIM, kode batang, serta menandai titik lokasi alamat kos secara real-time pada akun media sosial berstatus Publik. Keputusan mana yang paling melindungi privasi digital Anda?',
+                'catatan_indikator' => 'Indikator kunci: (1) Foto KTM dan KRS SIMAK memuat PII yang dapat dipanen pelaku untuk menyusun serangan spear phishing atau pencurian identitas; (2) Geotagging lokasi tempat tinggal secara real-time di akun publik mengancam keamanan fisik dan memicu doxing.',
                 'urutan' => 5,
                 'opsi' => [
                     [
                         'label_opsi' => 'A',
-                        'teks_tindakan' => 'Mengunggah foto KTM utuh beserta tag lokasi kos secara publik agar terlihat autentik oleh semua pengikut.',
+                        'teks_tindakan' => 'Mengunggah foto KTM dan KRS utuh beserta tag lokasi kos secara publik karena merasa data mahasiswa tidak bernilai bagi peretas.',
                         'adalah_benar' => false,
                         'bobot_skor' => 0,
-                        'penjelasan_umpan_balik' => 'Sangat berisiko! Data lengkap pada KTM dan lokasi tempat tinggal di akun publik mudah dipanen untuk doxing maupun penyalahgunaan identitas.',
+                        'penjelasan_umpan_balik' => 'Sangat berisiko! Ini adalah jebakan bias optimisme. Kombinasi NIM, nama lengkap, barcode KTM, dan alamat kos sangat bernilai bagi pelaku spear phishing maupun penipuan identitas.',
                     ],
                     [
                         'label_opsi' => 'B',
-                        'teks_tindakan' => 'Menutup hanya foto wajah pada KTM dengan stiker tetapi membiarkan NIM, barcode, dan lokasi real-time tetap terlihat publik.',
+                        'teks_tindakan' => 'Menutup foto wajah saja dengan stiker, namun membiarkan NIM, barcode KTM, dan titik lokasi kos real-time tetap tayang publik.',
                         'adalah_benar' => false,
                         'bobot_skor' => 20,
-                        'penjelasan_umpan_balik' => 'Belum aman. Barcode, NIM, nama lengkap, serta titik lokasi tempat tinggal tetap dapat dieksploitasi oleh pihak tidak bertanggung jawab.',
+                        'penjelasan_umpan_balik' => 'Belum aman. NIM, nama lengkap, kode identifikasi, dan koordinat tempat tinggal tetap terekspos dan mudah disalahgunakan.',
                     ],
                     [
                         'label_opsi' => 'C',
-                        'teks_tindakan' => 'Tidak mengunggah foto dokumen identitas (KTM/KTP), menonaktifkan tag lokasi real-time tempat tinggal, dan membatasi visibilitas unggahan.',
+                        'teks_tindakan' => 'Tidak mengunggah foto dokumen identitas (KTM/KTP/KRS), mematikan geotag lokasi kos real-time, serta membatasi visibilitas akun.',
                         'adalah_benar' => true,
                         'bobot_skor' => 100,
-                        'penjelasan_umpan_balik' => 'Sangat tepat! Anda menerapkan prinsip minimisasi data pribadi di ruang publik dan melindungi keamanan lokasi tempat tinggal Anda.',
+                        'penjelasan_umpan_balik' => 'Sangat tepat! Anda mematahkan bias optimisme dengan menjaga kerahasiaan PII akademik dan membatasi jejak lokasi fisik di ruang publik.',
                     ],
                     [
                         'label_opsi' => 'D',
-                        'teks_tindakan' => 'Tetap mengunggahnya secara publik sekarang lalu berencana menghapusnya besok pagi.',
+                        'teks_tindakan' => 'Tetap mengunggahnya ke publik sekarang lalu berencana menghapusnya keesokan hari.',
                         'adalah_benar' => false,
                         'bobot_skor' => 10,
-                        'penjelasan_umpan_balik' => 'Tidak efektif. Jejak digital di akun publik dapat ditangkap layar (screenshot) atau diindeks bot hanya dalam hitungan detik setelah diunggah.',
+                        'penjelasan_umpan_balik' => 'Tidak efektif. Unggahan publik dapat ditangkap layar atau dipanen bot pengumpul data hanya dalam hitungan detik setelah dipublikasikan.',
                     ],
                 ],
             ],
             [
                 'kategori_ancaman_id' => $privasi->id,
                 'kode_skenario' => 'SIM-06',
-                'judul_skenario' => 'Peninjauan Izin Akses Berlebihan pada Aplikasi Edit Foto',
+                'judul_skenario' => 'Audit Izin Akses Aplikasi Berlebihan (Least Privilege)',
                 'tipe_tampilan' => 'privasi_akun',
-                'pengirim_tiruan' => 'Dialog Izin Sistem Android — "GlowFilter Cam Pro"',
+                'pengirim_tiruan' => 'Dialog Izin Sistem Ponsel — "GlowFilter Cam Pro"',
                 'url_tiruan' => 'permission://android.os/glowfilter-cam-pro',
-                'narasi_kasus' => 'Anda memasang aplikasi edit foto profil bernama "GlowFilter Cam Pro". Saat pertama kali dibuka, aplikasi memunculkan jendela wajib yang meminta izin akses penuh ke: (1) Galeri Foto, (2) Daftar Kontak Telepon, (3) Baca & Kirim SMS, serta (4) Lokasi Presisi di Latar Belakang. Apa keputusan paling tepat?',
-                'catatan_indikator' => 'Indikator kunci: (1) Prinsip Least Privilege — aplikasi edit foto hanya memerlukan akses media/foto terpilih, bukan SMS, Kontak, atau Lokasi latar belakang; (2) Permintaan izin Baca SMS dan Kontak merupakan indikator kuat aplikasi pemanen data (spyware/fleeceware).',
+                'narasi_kasus' => 'Anda memasang aplikasi edit foto profil bernama "GlowFilter Cam Pro". Saat dibuka pertama kali, aplikasi mewajibkan empat izin sekaligus: (1) Galeri Foto, (2) Daftar Kontak Telepon, (3) Baca & Kirim SMS, serta (4) Lokasi Presisi di Latar Belakang. Apa tindakan paling tepat sesuai prinsip Least Privilege?',
+                'catatan_indikator' => 'Indikator kunci: (1) Prinsip Least Privilege mewajibkan pemberian izin hanya yang relevan dengan fungsi inti aplikasi (edit foto hanya memerlukan akses media terpilih); (2) Permintaan izin Baca SMS dan Daftar Kontak pada aplikasi utilitas/filter foto berisiko menyadap kode OTP serta memanen data relasi.',
                 'urutan' => 6,
                 'opsi' => [
                     [
@@ -374,28 +434,28 @@ MATERI,
                         'teks_tindakan' => 'Menekan "Izinkan Semua" agar fitur filter foto segera terbuka tanpa hambatan.',
                         'adalah_benar' => false,
                         'bobot_skor' => 0,
-                        'penjelasan_umpan_balik' => 'Berbahaya! Memberi izin Baca SMS dan Kontak pada aplikasi edit foto memungkinkan aplikasi memanen daftar kontak teman Anda dan membaca SMS OTP.',
+                        'penjelasan_umpan_balik' => 'Berbahaya! Memberikan izin Baca SMS dan Kontak memungkinkan aplikasi membaca pesan OTP rahasia serta mengunggah buku telepon Anda ke server pihak ketiga.',
                     ],
                     [
                         'label_opsi' => 'B',
-                        'teks_tindakan' => 'Menolak izin yang tidak relevan (SMS, Kontak, Lokasi), dan mencopot pemasangan aplikasi jika tetap memaksa meminta akses sensitif tersebut.',
+                        'teks_tindakan' => 'Menolak seluruh izin yang tidak relevan (SMS, Kontak, Lokasi latar belakang), dan mencopot aplikasi bila tetap memaksa meminta akses sensitif tersebut.',
                         'adalah_benar' => true,
                         'bobot_skor' => 100,
-                        'penjelasan_umpan_balik' => 'Keputusan cerdas! Anda menerapkan prinsip hak akses minimum (least privilege) dan menghindari aplikasi yang meminta izin tidak wajar.',
+                        'penjelasan_umpan_balik' => 'Keputusan cerdas! Anda menerapkan prinsip Least Privilege secara tegas untuk melindungi privasi kontak, lokasi, dan kerahasiaan SMS OTP.',
                     ],
                     [
                         'label_opsi' => 'C',
-                        'teks_tindakan' => 'Mengizinkan akses Kontak dan SMS sementara waktu, lalu berharap aplikasi tidak menyalahgunakannya.',
+                        'teks_tindakan' => 'Mengizinkan akses Kontak dan SMS sementara waktu selama mengedit foto, lalu berharap aplikasi tidak menyalahgunakannya.',
                         'adalah_benar' => false,
                         'bobot_skor' => 10,
-                        'penjelasan_umpan_balik' => 'Kurang tepat. Begitu izin diberikan, seluruh buku kontak dan riwayat pesan SMS dapat langsung diunggah ke server pihak ketiga dalam hitungan detik.',
+                        'penjelasan_umpan_balik' => 'Kurang tepat. Eksfiltrasi daftar kontak dan riwayat SMS terjadi secara otomatis di latar belakang dalam hitungan detik begitu izin disetujui.',
                     ],
                     [
                         'label_opsi' => 'D',
-                        'teks_tindakan' => 'Mengizinkan Lokasi Presisi dan Kontak, asalkan menolak izin Baca SMS saja.',
+                        'teks_tindakan' => 'Mengizinkan Daftar Kontak dan Lokasi Latar Belakang, asalkan menolak izin Baca SMS saja.',
                         'adalah_benar' => false,
                         'bobot_skor' => 25,
-                        'penjelasan_umpan_balik' => 'Masih berisiko. Daftar kontak dan pelacakan lokasi latar belakang sama sekali tidak relevan bagi fungsi pengeditan foto.',
+                        'penjelasan_umpan_balik' => 'Masih berisiko. Daftar kontak teman maupun pelacakan lokasi terus-menerus sama sekali tidak relevan bagi fungsi pengeditan foto.',
                     ],
                 ],
             ],
@@ -427,35 +487,35 @@ MATERI,
                 'kode_butir' => 'K1',
                 'kategori_ancaman_id' => $sandi->id,
                 'dimensi' => 'knowledge',
-                'teks_pertanyaan' => 'Saya memahami bahwa penggunaan kata sandi yang sama untuk akun akademik (SIAKAD) dan media sosial meningkatkan risiko pengambilalihan akun jika terjadi kebocoran data.',
+                'teks_pertanyaan' => 'Saya memahami bahwa mempertahankan kata sandi bawaan (default) atau memakai sandi yang sama antara akun akademik (SIMAK/E-Learning/Silayar) dan media sosial meningkatkan risiko pengambilalihan akun.',
                 'urutan' => 1,
             ],
             [
                 'kode_butir' => 'K2',
                 'kategori_ancaman_id' => $sandi->id,
                 'dimensi' => 'knowledge',
-                'teks_pertanyaan' => 'Saya mengetahui bahwa Autentikasi Dua Faktor (2FA) dan kode OTP berfungsi sebagai lapisan pengaman tambahan meskipun kata sandi utama diketahui pihak lain.',
+                'teks_pertanyaan' => 'Saya mengetahui bahwa Multi-Factor Authentication (MFA/2FA) dan kode OTP berfungsi sebagai benteng pengaman kedua meskipun kata sandi utama diketahui pihak lain.',
                 'urutan' => 2,
             ],
             [
                 'kode_butir' => 'K3',
                 'kategori_ancaman_id' => $phishing->id,
                 'dimensi' => 'knowledge',
-                'teks_pertanyaan' => 'Saya memahami bahwa keberadaan ikon gembok HTTPS pada bilah alamat browser tidak menjamin bahwa suatu halaman login merupakan situs resmi kampus.',
+                'teks_pertanyaan' => 'Saya memahami bahwa keberadaan ikon gembok HTTPS pada bilah alamat peramban tidak menjamin suatu halaman login merupakan situs resmi SIMAK kampus.',
                 'urutan' => 3,
             ],
             [
                 'kode_butir' => 'K4',
                 'kategori_ancaman_id' => $phishing->id,
                 'dimensi' => 'knowledge',
-                'teks_pertanyaan' => 'Saya mengetahui bahwa berkas lampiran berekstensi .apk yang dikirim melalui pesan instan berpotensi memasang program berbahaya pencuri data dan SMS OTP.',
+                'teks_pertanyaan' => 'Saya mengetahui bahwa berkas lampiran berekstensi .apk yang dikirim melalui pesan instan berpotensi memasang malware penyadap data dan SMS OTP.',
                 'urutan' => 4,
             ],
             [
                 'kode_butir' => 'K5',
                 'kategori_ancaman_id' => $privasi->id,
                 'dimensi' => 'knowledge',
-                'teks_pertanyaan' => 'Saya memahami risiko penyalahgunaan identitas apabila mengunggah dokumen pribadi seperti KTM/KTP serta izin akses aplikasi berlebihan di perangkat seluler.',
+                'teks_pertanyaan' => 'Saya memahami risiko spear phishing dan penyalahgunaan identitas apabila mengunggah dokumen pribadi seperti KTM/KRS serta menyetujui izin akses aplikasi berlebihan di ponsel.',
                 'urutan' => 5,
             ],
 
@@ -464,35 +524,35 @@ MATERI,
                 'kode_butir' => 'A1',
                 'kategori_ancaman_id' => $sandi->id,
                 'dimensi' => 'attitude',
-                'teks_pertanyaan' => 'Menurut saya, membuat kata sandi yang panjang dan unik untuk akun akademik merupakan hal penting meskipun membutuhkan usaha lebih dibanding sandi sederhana.',
+                'teks_pertanyaan' => 'Menurut saya, mengganti kata sandi bawaan dan membuat passphrase unik minimal 12 karakter untuk akun SIMAK/Silayar sangat penting meskipun terasa kurang praktis.',
                 'urutan' => 6,
             ],
             [
                 'kode_butir' => 'A2',
                 'kategori_ancaman_id' => $phishing->id,
                 'dimensi' => 'attitude',
-                'teks_pertanyaan' => 'Saya merasa perlu bersikap waspada dan tidak terburu-buru mengeklik tautan atau lampiran pengumuman beasiswa yang dikirim dari nomor tidak resmi.',
+                'teks_pertanyaan' => 'Saya merasa perlu bersikap kritis (tabayyun) dan memverifikasi ke Helpdesk/Admin Fakultas sebelum mempercayai pesan pengumuman beasiswa dari nomor tidak resmi.',
                 'urutan' => 7,
             ],
             [
                 'kode_butir' => 'A3',
                 'kategori_ancaman_id' => $phishing->id,
                 'dimensi' => 'attitude',
-                'teks_pertanyaan' => 'Menurut saya, memeriksa keaslian nama domain situs sebelum mengetikkan NIM dan kata sandi adalah kebiasaan yang wajib diterapkan setiap mahasiswa.',
+                'teks_pertanyaan' => 'Menurut saya, memeriksa ketepatan domain utama (*.radenfatah.ac.id) sebelum mengetikkan NIM dan kata sandi adalah kebiasaan wajib setiap mahasiswa.',
                 'urutan' => 8,
             ],
             [
                 'kode_butir' => 'A4',
                 'kategori_ancaman_id' => $privasi->id,
                 'dimensi' => 'attitude',
-                'teks_pertanyaan' => 'Saya meyakini bahwa menjaga kerahasiaan data identitas pribadi dan lokasi waktu nyata di media sosial lebih penting daripada sekadar mengikuti tren unggahan publik.',
+                'teks_pertanyaan' => 'Saya meyakini bahwa menjaga kerahasiaan data identitas mahasiswa dan lokasi waktu nyata di media sosial jauh lebih penting daripada mengikuti tren unggahan publik.',
                 'urutan' => 9,
             ],
             [
                 'kode_butir' => 'A5',
                 'kategori_ancaman_id' => null,
                 'dimensi' => 'attitude',
-                'teks_pertanyaan' => 'Menurut saya, keamanan informasi di lingkungan kampus bukan hanya tanggung jawab tim TI, melainkan tanggung jawab aktif setiap mahasiswa pengguna sistem.',
+                'teks_pertanyaan' => 'Menurut saya, keamanan informasi di lingkungan kampus bukan hanya tugas PUSTIPD atau Admin SIMAK, melainkan tanggung jawab aktif setiap mahasiswa.',
                 'urutan' => 10,
             ],
 
@@ -501,35 +561,35 @@ MATERI,
                 'kode_butir' => 'B1',
                 'kategori_ancaman_id' => $sandi->id,
                 'dimensi' => 'behavior',
-                'teks_pertanyaan' => 'Saya menggunakan kata sandi yang berbeda untuk akun akademik kampus dibandingkan dengan akun media sosial atau layanan daring lainnya.',
+                'teks_pertanyaan' => 'Saya segera mengganti kata sandi bawaan (default) akun kampus dan memakai kata sandi yang berbeda antara SIMAK/E-Learning dengan akun media sosial atau layanan lain.',
                 'urutan' => 11,
             ],
             [
                 'kode_butir' => 'B2',
                 'kategori_ancaman_id' => $sandi->id,
                 'dimensi' => 'behavior',
-                'teks_pertanyaan' => 'Saya mengaktifkan fitur Autentikasi Dua Faktor (2FA) pada akun email/penting dan tidak pernah membagikan kode OTP kepada siapa pun.',
+                'teks_pertanyaan' => 'Saya mengaktifkan fitur MFA/2FA pada akun penting dan tidak pernah membagikan kode OTP kepada siapa pun termasuk yang mengaku petugas teknis.',
                 'urutan' => 12,
             ],
             [
                 'kode_butir' => 'B3',
                 'kategori_ancaman_id' => $phishing->id,
                 'dimensi' => 'behavior',
-                'teks_pertanyaan' => 'Saya selalu memeriksa alamat domain lengkap situs web dan menolak mengunduh berkas mencurigakan (seperti .apk) yang diterima melalui pesan obrolan.',
+                'teks_pertanyaan' => 'Saya selalu memeriksa struktur domain utama situs web sebelum login dan menolak mengunduh berkas mencurigakan (seperti .apk) di pesan obrolan.',
                 'urutan' => 13,
             ],
             [
                 'kode_butir' => 'B4',
                 'kategori_ancaman_id' => $privasi->id,
                 'dimensi' => 'behavior',
-                'teks_pertanyaan' => 'Saya mengatur privasi akun media sosial serta menghindari pengunggahan foto kartu identitas (KTM/KTP) maupun lokasi tempat tinggal secara waktu nyata.',
+                'teks_pertanyaan' => 'Saya membatasi privasi akun media sosial serta menghindari pengunggahan foto dokumen identitas (KTM/KTP/KRS) maupun lokasi tempat tinggal secara real-time.',
                 'urutan' => 14,
             ],
             [
                 'kode_butir' => 'B5',
                 'kategori_ancaman_id' => $privasi->id,
                 'dimensi' => 'behavior',
-                'teks_pertanyaan' => 'Saya meninjau ulang daftar izin akses aplikasi (seperti akses kontak, SMS, dan lokasi) pada ponsel dan menolak izin yang tidak relevan dengan fungsi aplikasi.',
+                'teks_pertanyaan' => 'Saya meninjau izin akses aplikasi (seperti akses kontak, SMS, dan lokasi) pada ponsel dan menolak izin yang tidak relevan dengan fungsi aplikasi.',
                 'urutan' => 15,
             ],
         ];

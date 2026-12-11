@@ -2,8 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\PertanyaanKab;
-use App\Models\SkenarioSimulasi;
+use App\Services\KalkulatorRisetService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,15 +14,15 @@ use Illuminate\Support\Str;
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * Daftarkan KalkulatorRisetService sebagai scoped singleton per siklus HTTP request (FR-04).
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(KalkulatorRisetService::class, fn () => new KalkulatorRisetService);
     }
 
     /**
-     * Bootstrap any application services.
+     * Bootstrap layanan aplikasi.
      */
     public function boot(): void
     {
@@ -46,22 +45,8 @@ class AppServiceProvider extends ServiceProvider
                 return;
             }
 
-            $totalPertanyaan = PertanyaanKab::query()->where('status_aktif', true)->count();
-            $totalSkenario = SkenarioSimulasi::query()->where('status_aktif', true)->count();
-            $simulasiSelesai = $pengguna->jumlahSimulasiSelesai();
-            $sudahPre = $pengguna->sudahPreTest($totalPertanyaan);
-            $semuaSimulasi = $totalSkenario > 0 && $simulasiSelesai >= $totalSkenario;
-            $sudahPost = $pengguna->sudahPostTest($totalPertanyaan);
-            $sudahSus = $pengguna->sudahEvaluasiSus();
-
-            $view->with('progresNavigasi', [
-                'sudah_pre_test' => $sudahPre,
-                'simulasi_selesai' => $simulasiSelesai,
-                'total_skenario' => $totalSkenario,
-                'semua_simulasi' => $semuaSimulasi,
-                'sudah_post_test' => $sudahPost,
-                'sudah_sus' => $sudahSus,
-            ]);
+            $kalkulator = app(KalkulatorRisetService::class);
+            $view->with('progresNavigasi', $kalkulator->progresNavigasiMahasiswa($pengguna));
         });
     }
 }

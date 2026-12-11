@@ -230,7 +230,7 @@ class SkenarioSimulasiController extends Controller
                 'status_aktif' => ['nullable', 'boolean'],
                 'opsi' => ['required', 'array', 'min:3', 'max:4'],
                 'opsi.*.teks_tindakan' => ['required', 'string', 'max:255'],
-                'opsi.*.bobot_skor' => ['required', 'integer', 'min:0', 'max:100'],
+                'opsi.*.bobot_skor' => ['required', 'integer', 'between:0,100'],
                 'opsi.*.penjelasan_umpan_balik' => ['required', 'string'],
                 'indeks_benar' => ['required', 'integer', 'min:0', 'max:3'],
             ],

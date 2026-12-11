@@ -10,7 +10,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 2. Anti Double-Submit global (data-submit-lock)
+    // 2. Floating HUD Toast (Auto-dismiss 5 detik & tombol tutup)
+    document.querySelectorAll('[data-hud-toast]').forEach((toast) => {
+        const tutupToast = () => {
+            toast.classList.add('opacity-0', 'translate-x-4');
+            setTimeout(() => toast.remove(), 220);
+        };
+        toast.querySelector('[data-toast-close]')?.addEventListener('click', tutupToast);
+        if (toast.getAttribute('data-auto-dismiss') !== 'false') {
+            setTimeout(tutupToast, 5000);
+        }
+    });
+
+    // 3. Anti Double-Submit global (data-submit-lock)
     document.querySelectorAll('form[data-submit-lock]').forEach((form) => {
         form.addEventListener('submit', () => {
             if (form.dataset.submitting === 'true') {
@@ -27,7 +39,230 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Pengukur durasi pengerjaan skenario simulasi
+    // 4. Beranda Interactive Threat Preview Widget (3 Tab Tanpa Login)
+    const widgetHero = document.querySelector('[data-threat-preview]');
+    if (widgetHero) {
+        const tabBtns = widgetHero.querySelectorAll('[data-preview-tab]');
+        const tabPanes = widgetHero.querySelectorAll('[data-preview-pane]');
+
+        tabBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-preview-tab');
+                tabBtns.forEach((b) => {
+                    const aktif = b === btn;
+                    b.classList.toggle('border-[#FCEE0A]', aktif);
+                    b.classList.toggle('text-[#FCEE0A]', aktif);
+                    b.classList.toggle('bg-[#191C2A]', aktif);
+                    b.classList.toggle('border-transparent', !aktif);
+                    b.classList.toggle('text-[#9CA3B8]', !aktif);
+                });
+                tabPanes.forEach((p) => {
+                    p.classList.toggle('hidden', p.getAttribute('data-preview-pane') !== target);
+                });
+            });
+        });
+
+        // Sub-fitur Tab 1: Cek URL SIMAK
+        const urlSampleBtns = widgetHero.querySelectorAll('[data-sample-url]');
+        const urlVerdict = widgetHero.querySelector('[data-url-verdict]');
+        urlSampleBtns.forEach((b) => {
+            b.addEventListener('click', () => {
+                const status = b.getAttribute('data-sample-status');
+                const ket = b.getAttribute('data-sample-note') || '';
+                if (!urlVerdict) return;
+                if (status === 'aman') {
+                    urlVerdict.className = 'mt-3 rounded-sm border border-[#00E599]/50 bg-[#00E599]/10 p-3 font-mono text-xs text-[#00E599]';
+                    urlVerdict.textContent = `✓ DOMAIN RESMI: ${ket}`;
+                } else {
+                    urlVerdict.className = 'mt-3 rounded-sm border border-[#FF003C]/50 bg-[#FF003C]/10 p-3 font-mono text-xs text-[#FF003C]';
+                    urlVerdict.textContent = `✕ INDIKASI PHISHING: ${ket}`;
+                }
+            });
+        });
+
+        // Sub-fitur Tab 2: Uji Sandi Cepat Beranda
+        const heroSandiInput = widgetHero.querySelector('[data-hero-password]');
+        const heroSandiOut = widgetHero.querySelector('[data-hero-password-out]');
+        if (heroSandiInput && heroSandiOut) {
+            heroSandiInput.addEventListener('input', () => {
+                const v = heroSandiInput.value || '';
+                if (!v) {
+                    heroSandiOut.textContent = 'Ketik contoh sandi untuk melihat estimasi waktu bobol...';
+                    heroSandiOut.className = 'mt-2 font-mono text-xs text-[#9CA3B8]';
+                } else if (v.length < 10 || /\d{9,12}/.test(v) || /(12345|200\d)/.test(v)) {
+                    heroSandiOut.textContent = '⚠ RENTAN (Estimasi Bobol: Instan — terdeteksi pendek / pola NIM / tahun)';
+                    heroSandiOut.className = 'mt-2 font-mono text-xs text-[#FF003C]';
+                } else if (v.length >= 12 && /[^A-Za-z0-9]/.test(v)) {
+                    heroSandiOut.textContent = '✓ PASSPHRASE TANGGUH (Estimasi Bobol: Berabad-abad)';
+                    heroSandiOut.className = 'mt-2 font-mono text-xs text-[#00E599]';
+                } else {
+                    heroSandiOut.textContent = '● SEDANG (Tambahkan panjang >= 12 karakter & simbol unik)';
+                    heroSandiOut.className = 'mt-2 font-mono text-xs text-[#FCEE0A]';
+                }
+            });
+        }
+
+        // Sub-fitur Tab 3: Audit Izin Aplikasi Beranda
+        const heroPermChecks = widgetHero.querySelectorAll('[data-hero-perm]');
+        const heroPermOut = widgetHero.querySelector('[data-hero-perm-out]');
+        if (heroPermChecks.length > 0 && heroPermOut) {
+            const updateHeroPerm = () => {
+                let bahaya = 0;
+                heroPermChecks.forEach((c) => {
+                    if (c.checked && c.getAttribute('data-hero-perm') === 'danger') bahaya++;
+                });
+                if (bahaya === 0) {
+                    heroPermOut.textContent = '✓ AMAN: Hanya izin kamera/galeri yang relevan yang diaktifkan (Least Privilege).';
+                    heroPermOut.className = 'mt-3 rounded-sm border border-[#00E599]/50 bg-[#00E599]/10 p-2.5 font-mono text-xs text-[#00E599]';
+                } else {
+                    heroPermOut.textContent = `✕ BERISIKO: ${bahaya} izin sensitif (SMS/Kontak) aktif pada aplikasi edit foto!`;
+                    heroPermOut.className = 'mt-3 rounded-sm border border-[#FF003C]/50 bg-[#FF003C]/10 p-2.5 font-mono text-xs text-[#FF003C]';
+                }
+            };
+            heroPermChecks.forEach((c) => c.addEventListener('change', updateHeroPerm));
+        }
+    }
+
+    // 5. Filter Tab Instan pada Katalog Modul (SEMUA, SANDI, PHISHING, PRIVASI)
+    const filterTabs = document.querySelectorAll('[data-modul-tab]');
+    const kartuModul = document.querySelectorAll('[data-modul-card]');
+    const inputCariModul = document.getElementById('input-cari-modul-instan');
+
+    if (filterTabs.length > 0 && kartuModul.length > 0) {
+        let kategoriAktif = document.querySelector('[data-modul-tab][data-active="true"]')?.getAttribute('data-modul-tab') || '';
+
+        const terapkanFilterModul = () => {
+            const kata = (inputCariModul?.value || '').trim().toLowerCase();
+            let tampil = 0;
+            kartuModul.forEach((card) => {
+                const kat = card.getAttribute('data-kategori') || '';
+                const teks = (card.getAttribute('data-search') || '').toLowerCase();
+                const cocokKat = kategoriAktif === '' || kat === kategoriAktif;
+                const cocokKata = kata === '' || teks.includes(kata);
+                const terlihat = cocokKat && cocokKata;
+                card.classList.toggle('hidden', !terlihat);
+                if (terlihat) tampil++;
+            });
+            const kosongEl = document.getElementById('pesan-modul-kosong');
+            if (kosongEl) kosongEl.classList.toggle('hidden', tampil > 0);
+        };
+
+        filterTabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                kategoriAktif = tab.getAttribute('data-modul-tab') || '';
+                filterTabs.forEach((t) => {
+                    const aktif = t === tab;
+                    t.classList.toggle('border-[#FCEE0A]', aktif);
+                    t.classList.toggle('text-[#FCEE0A]', aktif);
+                    t.classList.toggle('border-transparent', !aktif);
+                    t.classList.toggle('text-[#9CA3B8]', !aktif);
+                });
+                terapkanFilterModul();
+            });
+        });
+
+        inputCariModul?.addEventListener('input', terapkanFilterModul);
+    }
+
+    // 6. Halaman Baca Modul: Sticky Reading Progress Bar, Auto-TOC + Scroll-Spy, & Micro-Check
+    const badanArtikel = document.getElementById('cp-article-body');
+    const barBaca = document.getElementById('cp-reading-progress');
+    const wadahToc = document.getElementById('cp-auto-toc');
+
+    if (badanArtikel) {
+        const daftarHeading = Array.from(badanArtikel.querySelectorAll('h3'));
+        const tautanToc = [];
+
+        if (wadahToc && daftarHeading.length > 0) {
+            wadahToc.innerHTML = '';
+            daftarHeading.forEach((h3, idx) => {
+                const slugId = `subbab-${idx + 1}`;
+                h3.id = slugId;
+                h3.classList.add('scroll-mt-24');
+
+                const link = document.createElement('a');
+                link.href = `#${slugId}`;
+                link.textContent = h3.textContent;
+                link.className = 'block border-l-2 border-white/10 py-1.5 pl-3 text-xs text-[#9CA3B8] transition hover:text-[#F3F4F6]';
+                wadahToc.appendChild(link);
+                tautanToc.push({ id: slugId, el: h3, link });
+            });
+        }
+
+        const perbaruiScrollBaca = () => {
+            if (barBaca) {
+                const rect = badanArtikel.getBoundingClientRect();
+                const tinggiTotal = Math.max(badanArtikel.offsetHeight - window.innerHeight * 0.5, 1);
+                const terlewat = Math.min(Math.max(-rect.top, 0), tinggiTotal);
+                const persen = Math.min(100, Math.round((terlewat / tinggiTotal) * 100));
+                barBaca.style.width = `${persen}%`;
+            }
+
+            if (tautanToc.length > 0) {
+                let aktifId = tautanToc[0].id;
+                tautanToc.forEach((item) => {
+                    if (item.el.getBoundingClientRect().top <= 140) {
+                        aktifId = item.id;
+                    }
+                });
+                tautanToc.forEach((item) => {
+                    const aktif = item.id === aktifId;
+                    item.link.classList.toggle('border-[#FCEE0A]', aktif);
+                    item.link.classList.toggle('text-[#FCEE0A]', aktif);
+                    item.link.classList.toggle('font-semibold', aktif);
+                    item.link.classList.toggle('border-white/10', !aktif);
+                    item.link.classList.toggle('text-[#9CA3B8]', !aktif);
+                });
+            }
+        };
+
+        window.addEventListener('scroll', perbaruiScrollBaca, { passive: true });
+        perbaruiScrollBaca();
+    }
+
+    document.querySelectorAll('[data-micro-check]').forEach((box) => {
+        const btn = box.querySelector('[data-micro-reveal]');
+        const ans = box.querySelector('[data-micro-answer]');
+        btn?.addEventListener('click', () => {
+            ans?.classList.toggle('hidden');
+            btn.textContent = ans?.classList.contains('hidden')
+                ? 'TAMPILKAN JAWABAN & ANALISIS RISET →'
+                : 'SEMBUNYIKAN PEMBAHASAN';
+        });
+    });
+
+    // 7. Segmented Likert Chips & Sticky Completion Dock (KAB & SUS)
+    const formLikert = document.querySelector('[data-likert-form]');
+    if (formLikert) {
+        const totalButir = parseInt(formLikert.getAttribute('data-total-items') || '0', 10);
+        const teksHitungan = document.getElementById('cp-dock-counter');
+        const barDock = document.getElementById('cp-dock-bar');
+        const tombolKirim = document.getElementById('cp-dock-submit');
+
+        const hitungProgresLikert = () => {
+            const grupTerisi = new Set();
+            formLikert.querySelectorAll('input[type="radio"]:checked').forEach((r) => {
+                grupTerisi.add(r.name);
+            });
+            const jumlah = grupTerisi.size;
+            const persen = totalButir > 0 ? Math.round((jumlah / totalButir) * 100) : 0;
+
+            if (teksHitungan) teksHitungan.textContent = `${jumlah} / ${totalButir} TERJAWAB`;
+            if (barDock) barDock.style.width = `${persen}%`;
+
+            if (tombolKirim) {
+                const lengkap = jumlah >= totalButir;
+                tombolKirim.classList.toggle('opacity-50', !lengkap);
+            }
+        };
+
+        formLikert.querySelectorAll('input[type="radio"]').forEach((r) => {
+            r.addEventListener('change', hitungProgresLikert);
+        });
+        hitungProgresLikert();
+    }
+
+    // 8. Pengukur durasi pengerjaan skenario simulasi
     const inputDurasi = document.getElementById('input-durasi-detik');
     const formSimulasi = document.getElementById('form-simulasi-2d');
     if (inputDurasi && formSimulasi) {
@@ -38,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. Interactive URL & Sender Inspector + PINDAI INDIKATOR (Arena Simulasi 2D)
+    // 9. Interactive URL & Sender Inspector + PINDAI INDIKATOR (Arena Simulasi 2D)
     const bedahTargetUrl = (rawText, senderText) => {
         const teks = (rawText || '').trim();
         if (/^https?:\/\//i.test(teks)) {
@@ -124,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 5. Real-Time Crack-Time & Pattern Analyzer (uji_sandi)
+    // 10. Real-Time Crack-Time & Pattern Analyzer (uji_sandi)
     const inputUjiSandi = document.getElementById('sandbox-uji-sandi');
     const barUjiSandi = document.getElementById('sandbox-bar-sandi');
     const labelUjiSandi = document.getElementById('sandbox-label-sandi');
@@ -202,7 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 6. Interactive Privacy Exposure Simulator (privasi_akun)
+    // 11. Interactive Privacy Exposure Simulator (privasi_akun)
     document.querySelectorAll('[data-privacy-sim]').forEach((wadah) => {
         const toggles = wadah.querySelectorAll('[data-privacy-toggle]');
         const elScore = wadah.querySelector('[data-exposure-score]');
@@ -253,7 +488,7 @@ document.addEventListener('DOMContentLoaded', () => {
         hitungEksposur();
     });
 
-    // 7. Tambah / hapus baris opsi dinamis (3 - 4 opsi) pada form Admin Skenario Simulasi
+    // 12. Tambah / hapus baris opsi dinamis (3 - 4 opsi) pada form Admin Skenario Simulasi
     const wadahOpsi = document.getElementById('wadah-opsi-dinamis');
     const tombolTambahOpsi = document.getElementById('tombol-tambah-opsi');
 
