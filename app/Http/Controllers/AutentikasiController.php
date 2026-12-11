@@ -38,23 +38,15 @@ class AutentikasiController extends Controller
     }
 
     /**
-     * Proses pendaftaran akun mahasiswa baru sesuai validasi PRD.
+     * Proses pendaftaran akun mahasiswa baru sesuai validasi PRD v2.0 (FR-01).
      */
     public function daftar(Request $request): RedirectResponse
     {
         $tervalidasi = $request->validate(
             [
                 'nama' => ['required', 'string', 'max:100'],
-                'email' => [
-                    'required',
-                    'string',
-                    'lowercase',
-                    'email',
-                    'max:120',
-                    'regex:/^[a-zA-Z0-9._%+-]+@radenfatah\.ac\.id$/i',
-                    'unique:users,email',
-                ],
-                'nim' => ['required', 'string', 'max:20', 'unique:users,nim'],
+                'email' => ['required', 'string', 'lowercase', 'email', 'max:120', 'unique:users,email'],
+                'nim' => ['required', 'string', 'regex:/^\d{9,12}$/', 'unique:users,nim'],
                 'angkatan' => ['required', 'integer', 'min:2018', 'max:2030'],
                 'jenis_kelamin' => ['required', 'in:L,P'],
                 'password' => ['required', 'string', 'min:8', 'confirmed'],
@@ -62,11 +54,12 @@ class AutentikasiController extends Controller
             ],
             [
                 'nama.required' => 'Nama lengkap wajib diisi.',
-                'email.required' => 'Alamat email kampus wajib diisi.',
+                'email.required' => 'Alamat email aktif wajib diisi.',
                 'email.email' => 'Format alamat email tidak valid.',
-                'email.regex' => 'Pendaftaran wajib menggunakan email resmi kampus berakhiran @radenfatah.ac.id.',
+                'email.lowercase' => 'Alamat email harus menggunakan huruf kecil.',
                 'email.unique' => 'Email ini sudah terdaftar di sistem.',
                 'nim.required' => 'Nomor Induk Mahasiswa (NIM) wajib diisi.',
+                'nim.regex' => 'NIM harus terdiri dari 9 sampai 12 digit angka tanpa spasi atau huruf.',
                 'nim.unique' => 'NIM ini sudah terdaftar di sistem.',
                 'angkatan.required' => 'Tahun angkatan wajib dipilih.',
                 'angkatan.integer' => 'Tahun angkatan harus berupa angka tahun yang valid.',

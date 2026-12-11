@@ -74,10 +74,12 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <div class="hidden sm:block text-right">
+                    <a href="{{ route('profil.edit') }}"
+                       class="hidden sm:block text-right rounded-lg px-2 py-1 hover:bg-slate-900 transition"
+                       title="Kelola Profil & Sandi">
                         <p class="text-xs font-semibold text-slate-200">{{ auth()->user()->nama }}</p>
-                        <p class="font-mono text-[11px] text-cyan-400">{{ auth()->user()->nim ?? 'MAHASISWA' }}</p>
-                    </div>
+                        <p class="font-mono text-[11px] text-cyan-400">{{ auth()->user()->nim ?? 'MAHASISWA' }} &bull; PROFIL</p>
+                    </a>
                     <form method="POST" action="{{ route('keluar') }}">
                         @csrf
                         <button type="submit" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 font-mono text-xs text-rose-300 hover:bg-rose-500/20 transition cursor-pointer">
@@ -105,6 +107,7 @@
                     @if($nav['sudah_post_test'])
                         <a href="{{ route('mahasiswa.evaluasi-sus.index') }}" class="rounded-lg px-3 py-2 text-slate-200 hover:bg-slate-900">TAHAP 5: EVALUASI SUS</a>
                     @endif
+                    <a href="{{ route('profil.edit') }}" class="rounded-lg px-3 py-2 text-cyan-300 hover:bg-slate-900">PROFIL SAYA &amp; SANDI</a>
                 </div>
             </div>
         </div>

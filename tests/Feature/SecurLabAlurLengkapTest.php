@@ -21,13 +21,13 @@ class SecurLabAlurLengkapTest extends TestCase
         $this->seed();
     }
 
-    public function test_pendaftaran_wajib_email_radenfatah_dan_persetujuan_etik(): void
+    public function test_pendaftaran_menerima_email_umum_validasi_pola_nim_dan_persetujuan_etik(): void
     {
-        // Gagal dengan domain gmail.com
-        $gagalDomain = $this->post('/daftar', [
+        // Gagal jika NIM mengandung huruf atau kurang dari 9 digit
+        $gagalNim = $this->post('/daftar', [
             'nama' => 'Mahasiswa Uji',
             'email' => 'mahasiswa@gmail.com',
-            'nim' => '24021459999',
+            'nim' => '24021ABC',
             'angkatan' => 2024,
             'jenis_kelamin' => 'L',
             'password' => 'password123',
@@ -35,12 +35,12 @@ class SecurLabAlurLengkapTest extends TestCase
             'persetujuan_etik' => '1',
         ]);
 
-        $gagalDomain->assertSessionHasErrors(['email']);
+        $gagalNim->assertSessionHasErrors(['nim']);
 
         // Gagal tanpa centang persetujuan_etik
         $gagalEtik = $this->post('/daftar', [
             'nama' => 'Mahasiswa Uji',
-            'email' => 'uji.24021459999@radenfatah.ac.id',
+            'email' => 'uji.mahasiswa@gmail.com',
             'nim' => '24021459999',
             'angkatan' => 2024,
             'jenis_kelamin' => 'L',
@@ -50,10 +50,10 @@ class SecurLabAlurLengkapTest extends TestCase
 
         $gagalEtik->assertSessionHasErrors(['persetujuan_etik']);
 
-        // Berhasil dengan data valid @radenfatah.ac.id
+        // Berhasil dengan email aktif biasa (Gmail) + NIM 11 digit
         $berhasil = $this->post('/daftar', [
             'nama' => 'Lulu Faza',
-            'email' => 'lulu.24021450006@radenfatah.ac.id',
+            'email' => 'lulufaza@gmail.com',
             'nim' => '24021450006',
             'angkatan' => 2024,
             'jenis_kelamin' => 'P',
@@ -64,7 +64,7 @@ class SecurLabAlurLengkapTest extends TestCase
 
         $berhasil->assertRedirect(route('mahasiswa.dasbor'));
         $this->assertDatabaseHas('users', [
-            'email' => 'lulu.24021450006@radenfatah.ac.id',
+            'email' => 'lulufaza@gmail.com',
             'peran' => 'mahasiswa',
             'nim' => '24021450006',
         ]);
