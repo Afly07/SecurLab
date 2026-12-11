@@ -10,57 +10,61 @@
     $labelLikert = [
         1 => 'Sangat Tidak Setuju',
         2 => 'Tidak Setuju',
-        3 => 'Ragu-ragu / Netral',
+        3 => 'Netral / Ragu',
         4 => 'Setuju',
         5 => 'Sangat Setuju',
     ];
 @endphp
 
-<div class="mx-auto max-w-4xl">
-    <div class="rounded-2xl border border-cyan-500/30 bg-slate-900/90 p-6 sm:p-8">
+<div class="mx-auto max-w-4xl space-y-6">
+    <section class="cp-panel rounded-sm border-l-[3px] border-l-[#FCEE0A] p-6 sm:p-8">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-                <span class="font-mono text-xs tracking-wider text-cyan-400">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[#00F0FF]">
                     // INSTRUMEN KESADARAN KEAMANAN INFORMASI (KAB)
                 </span>
-                <h1 class="mt-1 font-mono text-2xl font-bold tracking-wider text-slate-100">
+                <h1 class="mt-1 font-hud text-3xl font-bold tracking-tight text-[#F3F4F6]">
                     {{ strtoupper($labelTahap) }}
                 </h1>
-                <p class="mt-2 text-sm leading-relaxed text-slate-400">
-                    Pilih angka skala <strong class="text-slate-200">1 (Sangat Tidak Setuju)</strong> hingga <strong class="text-slate-200">5 (Sangat Setuju)</strong> sesuai kondisi Anda yang sebenarnya. Tidak ada pengurangan nilai kejujuran pada kuesioner ini.
+                <p class="mt-2 max-w-[68ch] text-sm leading-relaxed text-[#9CA3B8]">
+                    Pilih angka <strong class="text-[#F3F4F6]">1 (Sangat Tidak Setuju)</strong> hingga <strong class="text-[#F3F4F6]">5 (Sangat Setuju)</strong> sesuai kebiasaan aktual Anda.
                 </p>
             </div>
 
             @if ($sudahSelesai)
-                <span class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1.5 font-mono text-xs font-bold text-emerald-300">
-                    SUDAH TERSIMPAN ✓
+                <span class="rounded-sm border border-[#00E599]/40 bg-[#00E599]/10 px-3 py-1.5 font-mono text-xs font-bold uppercase text-[#00E599]">
+                    TERSIMPAN ✓
                 </span>
             @endif
         </div>
 
         @if ($sudahSelesai && $indeksTahap)
-            <div class="mt-6 grid gap-3 rounded-xl border border-emerald-500/30 bg-slate-950/90 p-4 sm:grid-cols-4">
-                <div>
-                    <p class="font-mono text-[11px] text-slate-400">KNOWLEDGE</p>
-                    <p class="font-mono text-xl font-bold text-cyan-400">{{ number_format($indeksTahap['knowledge'], 1) }}</p>
+            <div class="mt-6 grid grid-cols-2 divide-y divide-white/10 border-t border-white/10 pt-5 sm:grid-cols-4 sm:divide-y-0 sm:divide-x">
+                <div class="pr-4 pb-3 sm:pb-0">
+                    <p class="font-mono text-[10px] uppercase text-[#9CA3B8]">Knowledge</p>
+                    <p class="mt-1 font-mono text-xl font-bold tabular-nums text-[#00F0FF]">{{ number_format($indeksTahap['knowledge'], 1) }}</p>
                 </div>
-                <div>
-                    <p class="font-mono text-[11px] text-slate-400">ATTITUDE</p>
-                    <p class="font-mono text-xl font-bold text-cyan-400">{{ number_format($indeksTahap['attitude'], 1) }}</p>
+                <div class="sm:px-4 pb-3 sm:pb-0">
+                    <p class="font-mono text-[10px] uppercase text-[#9CA3B8]">Attitude</p>
+                    <p class="mt-1 font-mono text-xl font-bold tabular-nums text-[#00F0FF]">{{ number_format($indeksTahap['attitude'], 1) }}</p>
                 </div>
-                <div>
-                    <p class="font-mono text-[11px] text-slate-400">BEHAVIOR</p>
-                    <p class="font-mono text-xl font-bold text-cyan-400">{{ number_format($indeksTahap['behavior'], 1) }}</p>
+                <div class="pt-3 sm:pt-0 sm:px-4">
+                    <p class="font-mono text-[10px] uppercase text-[#9CA3B8]">Behavior</p>
+                    <p class="mt-1 font-mono text-xl font-bold tabular-nums text-[#00F0FF]">{{ number_format($indeksTahap['behavior'], 1) }}</p>
                 </div>
-                <div>
-                    <p class="font-mono text-[11px] text-slate-400">RATA-RATA INDEKS</p>
-                    <p class="font-mono text-xl font-bold text-emerald-400">{{ number_format($indeksTahap['rata_rata'], 1) }}</p>
+                <div class="pt-3 sm:pt-0 sm:pl-4">
+                    <p class="font-mono text-[10px] uppercase text-[#9CA3B8]">Rata-rata Indeks</p>
+                    <p class="mt-1 font-mono text-xl font-bold tabular-nums text-[#00E599]">{{ number_format($indeksTahap['rata_rata'], 1) }}</p>
                 </div>
             </div>
         @endif
-    </div>
+    </section>
 
-    <form method="POST" action="{{ route('mahasiswa.kab.simpan', $tahap) }}" class="mt-6 space-y-8">
+    <form method="POST"
+          action="{{ route('mahasiswa.kab.simpan', $tahap) }}"
+          data-submit-lock
+          @if(! $sudahSelesai) data-likert-form data-total-items="{{ $daftarPertanyaan->count() }}" @endif
+          class="space-y-8">
         @csrf
 
         @foreach (['knowledge', 'attitude', 'behavior'] as $dimensi)
@@ -70,9 +74,9 @@
 
             @if ($butirDimensi->isNotEmpty())
                 <section class="space-y-4">
-                    <div class="border-l-4 border-cyan-400 pl-3">
-                        <h2 class="font-mono text-base font-bold tracking-wider text-slate-100">
-                            {{ strtoupper($labelDimensi[$dimensi]) }}
+                    <div class="border-l-[3px] border-[#00F0FF] pl-3">
+                        <h2 class="font-hud text-xl font-bold uppercase tracking-tight text-[#F3F4F6]">
+                            {{ $labelDimensi[$dimensi] }}
                         </h2>
                     </div>
 
@@ -81,36 +85,37 @@
                             $nilaiTerpilih = (int) old("jawaban.{$butir->id}", $petaJawaban[$butir->id] ?? 0);
                         @endphp
 
-                        <div class="rounded-2xl border border-cyan-500/25 bg-slate-900/90 p-5 sm:p-6">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-xs font-bold tracking-wider text-cyan-400">
+                        <div class="cp-panel rounded-sm p-5 sm:p-6">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="rounded-sm border border-[#00F0FF]/40 bg-[#00F0FF]/10 px-2.5 py-0.5 font-mono text-xs font-bold text-[#00F0FF]">
                                     {{ $butir->kode_butir }}
                                 </span>
-                                <span class="font-mono text-[11px] text-slate-400">
+                                <span class="font-mono text-[11px] uppercase text-[#9CA3B8]">
                                     {{ $butir->kategoriAncaman?->kode_kategori ?? 'UMUM' }}
                                 </span>
                             </div>
 
-                            <p class="mt-3 text-sm sm:text-base leading-relaxed text-slate-100">
+                            <p class="mt-3 text-sm sm:text-base leading-relaxed text-[#F3F4F6]">
                                 {{ $butir->teks_pertanyaan }}
                             </p>
 
-                            <div class="mt-4 grid grid-cols-5 gap-2 sm:gap-3">
+                            <!-- Segmented Likert Chips 1 - 5 (min-h-[44px]) -->
+                            <div class="mt-4 grid grid-cols-5 gap-2">
                                 @foreach ($labelLikert as $angka => $keterangan)
-                                    <label class="relative flex flex-col items-center justify-center rounded-xl border p-2.5 text-center transition {{ $sudahSelesai ? 'cursor-default' : 'cursor-pointer hover:border-cyan-400/60' }} {{ $nilaiTerpilih === $angka ? 'border-cyan-400 bg-cyan-500/15 text-cyan-300 shadow-md shadow-cyan-500/15' : 'border-slate-800 bg-slate-950/80 text-slate-400' }}">
+                                    <label class="flex min-h-[48px] flex-col items-center justify-center rounded-sm border px-2 py-2 text-center transition {{ $sudahSelesai ? 'cursor-default' : 'cursor-pointer hover:border-[#00F0FF]' }} {{ $nilaiTerpilih === $angka ? 'border-[#FCEE0A] bg-[#FCEE0A] text-[#090A0F]' : 'border-white/15 bg-[#090A0F] text-[#9CA3B8]' }} has-[:checked]:border-[#FCEE0A] has-[:checked]:bg-[#FCEE0A] has-[:checked]:text-[#090A0F]">
                                         <input type="radio"
                                                name="jawaban[{{ $butir->id }}]"
                                                value="{{ $angka }}"
                                                @checked($nilaiTerpilih === $angka)
                                                @disabled($sudahSelesai)
                                                required
-                                               class="sr-only peer">
-                                        <span class="font-mono text-base font-bold peer-checked:text-cyan-300">{{ $angka }}</span>
-                                        <span class="mt-1 hidden text-[10px] leading-tight sm:block peer-checked:text-cyan-200">{{ $keterangan }}</span>
+                                               class="sr-only">
+                                        <span class="font-mono text-base font-bold tabular-nums">{{ $angka }}</span>
+                                        <span class="mt-0.5 hidden text-[10px] font-medium leading-tight sm:block">{{ $keterangan }}</span>
                                     </label>
                                 @endforeach
                             </div>
-                            <div class="mt-1.5 flex justify-between text-[10px] text-slate-500 sm:hidden">
+                            <div class="mt-1.5 flex justify-between font-mono text-[10px] text-[#9CA3B8] sm:hidden">
                                 <span>1: Sangat Tidak Setuju</span>
                                 <span>5: Sangat Setuju</span>
                             </div>
@@ -120,27 +125,46 @@
             @endif
         @endforeach
 
-        <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <a href="{{ route('mahasiswa.dasbor') }}" class="rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 font-mono text-xs text-slate-300 hover:border-slate-500">
-                ← KEMBALI KE DASBOR
-            </a>
+        @if (! $sudahSelesai)
+            <!-- Sticky Completion Dock -->
+            <div class="sticky bottom-4 z-20 rounded-sm border border-white/15 bg-[#191C2A]/95 p-4 shadow-2xl backdrop-blur-md">
+                <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div class="flex-1 max-w-xs">
+                        <div class="flex items-center justify-between font-mono text-xs">
+                            <span id="cp-dock-counter" class="font-bold tabular-nums text-[#FCEE0A]">0 / {{ $daftarPertanyaan->count() }} TERJAWAB</span>
+                            <span class="text-[10px] uppercase text-[#9CA3B8]">WAJIB LENGKAP</span>
+                        </div>
+                        <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-[#090A0F]">
+                            <div id="cp-dock-bar" class="h-1.5 w-0 bg-[#FCEE0A] transition-all duration-200"></div>
+                        </div>
+                    </div>
 
-            @if (! $sudahSelesai)
-                <button type="submit" class="rounded-xl bg-cyan-500 px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-950 shadow-lg shadow-cyan-500/20 hover:bg-cyan-400 transition cursor-pointer">
-                    SIMPAN JAWABAN {{ $tahap === 'pre_test' ? 'PRE-TEST' : 'POST-TEST' }} →
-                </button>
-            @else
+                    <div class="flex items-center justify-end gap-3">
+                        <a href="{{ route('mahasiswa.dasbor') }}" class="inline-flex min-h-[44px] items-center rounded-sm border border-white/15 bg-[#090A0F] px-4 py-2 font-mono text-xs text-[#9CA3B8] hover:text-[#F3F4F6]">
+                            BATAL
+                        </a>
+                        <button id="cp-dock-submit" type="submit" class="cp-btn-primary min-h-[44px] px-6 py-2.5 text-sm cursor-pointer">
+                            SIMPAN {{ $tahap === 'pre_test' ? 'PRE-TEST' : 'POST-TEST' }} →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @else
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <a href="{{ route('mahasiswa.dasbor') }}" class="inline-flex min-h-[44px] items-center rounded-sm border border-white/15 bg-[#12141E] px-5 py-2.5 font-mono text-xs text-[#9CA3B8] hover:text-[#F3F4F6]">
+                    ← KEMBALI KE DASBOR
+                </a>
                 @if ($tahap === 'pre_test')
-                    <a href="{{ route('mahasiswa.modul.index') }}" class="rounded-xl bg-cyan-500 px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-950 hover:bg-cyan-400 transition">
-                        LANJUT KE MODUL EDUKASI →
+                    <a href="{{ route('mahasiswa.modul.index') }}" class="cp-btn-primary inline-flex min-h-[44px] items-center px-6 py-2.5 text-sm">
+                        LANJUT KE MODUL PEMBELAJARAN →
                     </a>
                 @else
-                    <a href="{{ route('mahasiswa.evaluasi-sus.index') }}" class="rounded-xl bg-cyan-500 px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-950 hover:bg-cyan-400 transition">
+                    <a href="{{ route('mahasiswa.evaluasi-sus.index') }}" class="cp-btn-primary inline-flex min-h-[44px] items-center px-6 py-2.5 text-sm">
                         LANJUT KE EVALUASI SUS →
                     </a>
                 @endif
-            @endif
-        </div>
+            </div>
+        @endif
     </form>
 </div>
 @endsection

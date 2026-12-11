@@ -4,27 +4,27 @@
 <div class="mx-auto max-w-5xl space-y-6">
     <!-- Navigasi Atas -->
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <a href="{{ route('mahasiswa.simulasi.index') }}" class="font-mono text-xs text-cyan-400 hover:text-cyan-300">
+        <a href="{{ route('mahasiswa.simulasi.index') }}" class="inline-flex min-h-[44px] items-center font-mono text-xs text-[#00F0FF] hover:underline">
             ← KEMBALI KE ARENA SIMULASI
         </a>
         <div class="flex items-center gap-2">
-            <span class="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 font-mono text-xs font-bold text-cyan-400">
+            <span class="rounded-sm border border-[#00F0FF]/40 bg-[#00F0FF]/10 px-2.5 py-1 font-mono text-xs font-bold text-[#00F0FF]">
                 {{ $skenario->kode_skenario }}
             </span>
-            <span class="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-xs text-slate-300">
+            <span class="rounded-sm border border-white/15 bg-[#12141E] px-2.5 py-1 font-mono text-xs text-[#F3F4F6]">
                 {{ $skenario->kategoriAncaman?->kode_kategori }}
             </span>
         </div>
     </div>
 
-    <!-- Banner Wajib PRD -->
-    <div class="rounded-xl border border-amber-400/50 bg-amber-500/10 px-4 py-3 text-center font-mono text-xs sm:text-sm font-bold tracking-wider text-amber-300">
+    <!-- Banner Wajib PRD (.cp-hazard-bar) -->
+    <div class="cp-hazard-bar rounded-sm px-4 py-3 text-center font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-[#FCEE0A]">
         ⚠ SIMULASI EDUKASI SECURLAB — SEMUA KONTEN ADALAH REKAYASA
     </div>
 
     <!-- Judul Skenario -->
-    <div class="rounded-2xl border border-cyan-500/30 bg-slate-900/90 p-6">
-        <h1 class="font-mono text-xl sm:text-2xl font-bold tracking-wide text-slate-100">
+    <div class="cp-panel rounded-sm border-l-[3px] border-l-[#00F0FF] p-5 sm:p-6">
+        <h1 class="font-hud text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F4F6]">
             {{ $skenario->judul_skenario }}
         </h1>
     </div>
@@ -45,115 +45,118 @@
     @endswitch
 
     @if ($riwayat && $riwayat->opsiSimulasi)
-        <!-- PANEL UMPAN BALIK INSTAN (MODE BACA SAJA SETELAH 1X PERCOBAAN) -->
+        <!-- PANEL UMPAN BALIK PASCA-KUNCI (TACTICAL FEEDBACK REVEAL) -->
         @php
             $opsiDipilih = $riwayat->opsiSimulasi;
         @endphp
-        <div class="rounded-2xl border p-6 sm:p-8 {{ $opsiDipilih->adalah_benar ? 'border-emerald-500/50 bg-emerald-500/10' : 'border-rose-500/50 bg-rose-500/10' }}">
-            <div class="flex flex-wrap items-center justify-between gap-4">
+        <section class="cp-panel cp-cut-md cp-reveal rounded-sm border-l-[3px] p-6 sm:p-8 {{ $opsiDipilih->adalah_benar ? 'border-l-[#00E599]' : 'border-l-[#FF003C]' }}">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
                 <div>
-                    <span class="font-mono text-xs font-bold tracking-wider {{ $opsiDipilih->adalah_benar ? 'text-emerald-300' : 'text-rose-300' }}">
-                        {{ $opsiDipilih->adalah_benar ? '✓ KEPUTUSAN TEPAT & AMAN' : '✕ KEPUTUSAN BERISIKO / KURANG TEPAT' }}
+                    <span class="inline-block rounded-sm px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider {{ $opsiDipilih->adalah_benar ? 'bg-[#00E599]/15 text-[#00E599] border border-[#00E599]/50' : 'bg-[#FF003C]/15 text-[#FF003C] border border-[#FF003C]/50' }}">
+                        {{ $opsiDipilih->adalah_benar ? '✓ BREACH PREVENTED' : '✕ SYSTEM COMPROMISED' }}
                     </span>
-                    <h2 class="mt-1 font-mono text-xl font-bold text-slate-100">
-                        Anda Memilih Opsi {{ $opsiDipilih->label_opsi }} — Skor {{ $opsiDipilih->bobot_skor }} / 100
+                    <h2 class="mt-2 font-hud text-2xl font-bold text-[#F3F4F6]">
+                        Keputusan Opsi [{{ $opsiDipilih->label_opsi }}] — Skor <span class="font-mono tabular-nums {{ $opsiDipilih->adalah_benar ? 'text-[#00E599]' : 'text-[#FF003C]' }}">{{ $opsiDipilih->bobot_skor }} / 100</span>
                     </h2>
                 </div>
-                <span class="rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-1.5 font-mono text-xs text-slate-300">
-                    1x Percobaan Terkunci &bull; {{ $riwayat->durasi_detik ?? 0 }} dtk
+                <span class="rounded-sm border border-white/15 bg-[#090A0F] px-3 py-1.5 font-mono text-xs tabular-nums text-[#9CA3B8]">
+                    1x Kunci Permanen &bull; {{ $riwayat->durasi_detik ?? 0 }} dtk
                 </span>
             </div>
 
-            <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950/90 p-4">
-                <p class="font-mono text-xs font-semibold text-cyan-400">ANALISIS TINDAKAN ANDA:</p>
-                <p class="mt-1 text-sm leading-relaxed text-slate-200">{{ $opsiDipilih->penjelasan_umpan_balik }}</p>
-            </div>
-
-            @if (! $opsiDipilih->adalah_benar && $opsiTerbaik)
-                <div class="mt-4 rounded-xl border border-emerald-500/35 bg-slate-950/90 p-4">
-                    <p class="font-mono text-xs font-semibold text-emerald-400">
-                        TINDAKAN PALING AMAN (OPSI {{ $opsiTerbaik->label_opsi }} — {{ $opsiTerbaik->bobot_skor }} POIN):
-                    </p>
-                    <p class="mt-1 text-sm font-medium text-slate-100">{{ $opsiTerbaik->teks_tindakan }}</p>
-                    <p class="mt-1 text-xs leading-relaxed text-slate-400">{{ $opsiTerbaik->penjelasan_umpan_balik }}</p>
+            <div class="mt-5 space-y-4">
+                <div class="border-l-[3px] border-[#00F0FF] bg-[#090A0F] p-4">
+                    <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#00F0FF]">ANALISIS KEPUTUSAN ANDA:</p>
+                    <p class="mt-1 text-sm leading-relaxed text-[#F3F4F6]">{{ $opsiDipilih->penjelasan_umpan_balik }}</p>
                 </div>
-            @endif
 
-            <div class="mt-4 rounded-xl border border-amber-400/40 bg-slate-950/90 p-4">
-                <p class="font-mono text-xs font-semibold text-amber-300">CATATAN INDIKATOR ANCAMAN:</p>
-                <p class="mt-1 text-sm leading-relaxed text-slate-300">{{ $skenario->catatan_indikator }}</p>
+                @if (! $opsiDipilih->adalah_benar && $opsiTerbaik)
+                    <div class="border-l-[3px] border-[#00E599] bg-[#090A0F] p-4">
+                        <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#00E599]">
+                            TINDAKAN PERTAHANAN OPTIMAL — OPSI [{{ $opsiTerbaik->label_opsi }}] ({{ $opsiTerbaik->bobot_skor }} POIN):
+                        </p>
+                        <p class="mt-1 text-sm font-semibold text-[#F3F4F6]">{{ $opsiTerbaik->teks_tindakan }}</p>
+                        <p class="mt-1 text-xs leading-relaxed text-[#9CA3B8]">{{ $opsiTerbaik->penjelasan_umpan_balik }}</p>
+                    </div>
+                @endif
+
+                <div class="border-l-[3px] border-[#FCEE0A] bg-[#090A0F] p-4">
+                    <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#FCEE0A]">INDIKATOR ANCAMAN &amp; PROTOKOL PELAPORAN:</p>
+                    <p class="mt-1 text-sm leading-relaxed text-[#F3F4F6]">{{ $skenario->catatan_indikator }}</p>
+                </div>
             </div>
 
             <!-- Daftar Seluruh Opsi (Mode Baca) -->
-            <div class="mt-6 space-y-2.5">
+            <div class="mt-6 space-y-2">
                 @foreach ($skenario->opsiSimulasi as $opsi)
-                    <div class="flex items-start gap-3 rounded-xl border p-3.5 text-sm {{ $opsi->id === $opsiDipilih->id ? 'border-cyan-400 bg-slate-900/95' : ($opsi->adalah_benar ? 'border-emerald-500/35 bg-slate-950/70' : 'border-slate-800 bg-slate-950/50 opacity-75') }}">
-                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 font-mono text-xs font-bold text-cyan-400">
-                            {{ $opsi->label_opsi }}
+                    <div class="flex items-start gap-3 rounded-sm border p-3.5 text-sm {{ $opsi->id === $opsiDipilih->id ? 'border-[#00F0FF] bg-[#191C2A]' : ($opsi->adalah_benar ? 'border-[#00E599]/40 bg-[#090A0F]' : 'border-white/10 bg-[#090A0F] opacity-65') }}">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-white/15 bg-[#12141E] font-mono text-xs font-bold text-[#00F0FF]">
+                            [{{ $opsi->label_opsi }}]
                         </span>
-                        <div class="flex-1">
-                            <p class="text-slate-200">{{ $opsi->teks_tindakan }}</p>
-                        </div>
-                        <span class="shrink-0 font-mono text-xs font-bold {{ $opsi->adalah_benar ? 'text-emerald-400' : 'text-slate-500' }}">
+                        <p class="flex-1 text-[#F3F4F6]">{{ $opsi->teks_tindakan }}</p>
+                        <span class="shrink-0 font-mono text-xs font-bold tabular-nums {{ $opsi->adalah_benar ? 'text-[#00E599]' : 'text-[#9CA3B8]' }}">
                             {{ $opsi->bobot_skor }} poin
                         </span>
                     </div>
                 @endforeach
             </div>
 
-            <div class="mt-6 flex flex-wrap items-center justify-between gap-4 pt-2">
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
                 <a href="{{ route('mahasiswa.simulasi.index') }}"
-                   class="rounded-xl border border-slate-700 bg-slate-950 px-5 py-3 font-mono text-xs text-slate-300 hover:border-slate-500">
+                   class="inline-flex min-h-[44px] items-center rounded-sm border border-white/15 bg-[#090A0F] px-5 py-2.5 font-mono text-xs text-[#9CA3B8] hover:text-[#F3F4F6]">
                     ← DAFTAR SKENARIO
                 </a>
 
                 @if ($skenarioBerikutnya)
                     <a href="{{ route('mahasiswa.simulasi.show', $skenarioBerikutnya->kode_skenario) }}"
-                       class="rounded-xl bg-cyan-500 px-6 py-3 font-mono text-xs font-bold tracking-wider text-slate-950 shadow-lg shadow-cyan-500/20 hover:bg-cyan-400 transition">
+                       class="cp-btn-primary inline-flex min-h-[44px] items-center px-6 py-2.5 text-sm">
                         SKENARIO BERIKUTNYA ({{ $skenarioBerikutnya->kode_skenario }}) →
                     </a>
                 @elseif ($semuaSimulasiSelesai)
                     <a href="{{ route('mahasiswa.kab.tampil', 'post_test') }}"
-                       class="rounded-xl bg-emerald-500 px-6 py-3 font-mono text-xs font-bold tracking-wider text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 transition">
+                       class="cp-btn-primary inline-flex min-h-[44px] items-center px-6 py-2.5 text-sm">
                         SEMUA SIMULASI SELESAI — LANJUT POST-TEST KAB →
                     </a>
                 @endif
             </div>
-        </div>
+        </section>
     @else
-        <!-- FORMULIR PENGAMBILAN KEPUTUSAN (1X PERCOBAAN) -->
-        <form id="form-simulasi-2d" method="POST" action="{{ route('mahasiswa.simulasi.store', $skenario->kode_skenario) }}"
-              class="rounded-2xl border border-cyan-500/30 bg-slate-900/90 p-6 sm:p-8 space-y-5">
+        <!-- TACTICAL DECISION CARDS [A] - [D] (1X PERCOBAAN) -->
+        <form id="form-simulasi-2d"
+              method="POST"
+              action="{{ route('mahasiswa.simulasi.store', $skenario->kode_skenario) }}"
+              data-submit-lock
+              class="cp-panel rounded-sm p-6 sm:p-8 space-y-5">
             @csrf
             <input type="hidden" id="input-durasi-detik" name="durasi_detik" value="5">
 
             <div>
-                <h2 class="font-mono text-base font-bold tracking-wider text-cyan-400">
-                    PILIH TINDAKAN RESPON ANDA (DIKUNCI SETELAH DIKIRIM)
+                <h2 class="font-hud text-2xl font-bold text-[#F3F4F6]">
+                    PILIH KEPUTUSAN TAKTIS ANDA (1X KUNCI PERMANEN)
                 </h2>
-                <p class="mt-1 text-xs text-slate-400">
-                    Analisis indikator pada simulasi di atas lalu pilih satu keputusan yang paling tepat.
+                <p class="mt-1 text-xs text-[#9CA3B8]">
+                    Gunakan inspektor/simulator di atas untuk menganalisis bukti, lalu pilih satu tindakan respons di bawah ini.
                 </p>
             </div>
 
             <div class="space-y-3">
                 @foreach ($skenario->opsiSimulasi as $opsi)
-                    <label class="flex items-start gap-3.5 rounded-xl border border-slate-800 bg-slate-950/90 p-4 cursor-pointer transition hover:border-cyan-400/60 has-[:checked]:border-cyan-400 has-[:checked]:bg-cyan-500/10">
+                    <label class="flex min-h-[56px] items-start gap-4 rounded-sm border border-white/15 bg-[#090A0F] p-4 cursor-pointer transition hover:border-[#00F0FF] has-[:checked]:border-[#FCEE0A] has-[:checked]:border-l-[3px] has-[:checked]:bg-[#191C2A]">
                         <input type="radio" name="opsi_simulasi_id" value="{{ $opsi->id }}"
                                @checked((int) old('opsi_simulasi_id') === $opsi->id)
                                required
-                               class="mt-1 border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500">
-                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/10 font-mono text-xs font-bold text-cyan-400">
-                            {{ $opsi->label_opsi }}
+                               class="mt-1 h-4 w-4 border-white/25 bg-[#12141E] text-[#FCEE0A]">
+                        <span class="flex h-7 px-2 shrink-0 items-center justify-center rounded-sm border border-[#00F0FF]/40 bg-[#00F0FF]/10 font-mono text-xs font-bold text-[#00F0FF]">
+                            [{{ $opsi->label_opsi }}]
                         </span>
-                        <span class="text-sm leading-relaxed text-slate-100">{{ $opsi->teks_tindakan }}</span>
+                        <span class="text-sm leading-relaxed text-[#F3F4F6]">{{ $opsi->teks_tindakan }}</span>
                     </label>
                 @endforeach
             </div>
 
             <div class="flex justify-end pt-2">
-                <button type="submit" class="rounded-xl bg-cyan-500 px-6 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-950 shadow-lg shadow-cyan-500/20 hover:bg-cyan-400 transition cursor-pointer">
-                    KUNCI KEPUTUSAN & TAMPILKAN SKOR →
+                <button type="submit" class="cp-btn-primary min-h-[48px] px-7 py-3 text-sm cursor-pointer">
+                    KUNCI KEPUTUSAN &amp; REVEAL HASIL →
                 </button>
             </div>
         </form>
