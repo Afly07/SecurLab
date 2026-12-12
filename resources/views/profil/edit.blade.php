@@ -78,6 +78,20 @@
                         </select>
                     </div>
                 </div>
+
+                <div class="rounded-sm border border-white/10 bg-[#090A0F] p-3.5 space-y-2">
+                    <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-[#9CA3B8]">Variabel Kontrol Riset</p>
+                    <label class="flex min-h-[40px] items-center gap-2.5 text-xs text-[#F3F4F6] cursor-pointer">
+                        <input type="checkbox" name="pernah_prasurvei" value="1" @checked(old('pernah_prasurvei', $pengguna->pernah_prasurvei))
+                               class="h-4 w-4 shrink-0 rounded-sm border-white/25 bg-[#12141E] text-[#FCEE0A]">
+                        <span>Pernah mengisi kuesioner pra-survei awal</span>
+                    </label>
+                    <label class="flex min-h-[40px] items-center gap-2.5 text-xs text-[#F3F4F6] cursor-pointer">
+                        <input type="checkbox" name="sudah_mk_keamanan" value="1" @checked(old('sudah_mk_keamanan', $pengguna->sudah_mk_keamanan))
+                               class="h-4 w-4 shrink-0 rounded-sm border-white/25 bg-[#12141E] text-[#FCEE0A]">
+                        <span>Sudah / sedang menempuh MK Keamanan Informasi</span>
+                    </label>
+                </div>
             @endif
 
             <div class="pt-2">

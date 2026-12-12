@@ -14,7 +14,7 @@ use Illuminate\View\View;
 class KuesionerKabController extends Controller
 {
     /**
-     * Tampilkan formulir atau hasil baca-saja kuesioner KAB (Pre-Test / Post-Test).
+     * Tampilkan formulir adaptif (Benar/Salah untuk K1–K5 & Likert 1–5 untuk A1–B5) pada Pre-Test, Post-Test, atau Retensi.
      */
     public function show(Request $request, string $tahap, KalkulatorRisetService $kalkulator): View
     {
@@ -39,7 +39,12 @@ class KuesionerKabController extends Controller
             ? $kalkulator->hitungIndeksKab($jawabanTersimpan, $tahap, $daftarPertanyaan->count())
             : null;
 
-        $labelTahap = $tahap === 'pre_test' ? 'Tahap 1 — Pre-Test KAB' : 'Tahap 4 — Post-Test KAB';
+        $labelTahap = match ($tahap) {
+            'pre_test' => 'Tahap 1 — Pre-Test KAB',
+            'post_test' => 'Tahap 4 — Post-Test KAB',
+            'retensi' => 'Tahap Retensi — Post-Test Tertunda (1–2 Minggu)',
+            default => 'Kuesioner KAB',
+        };
 
         return view('mahasiswa.kab.form', compact(
             'tahap',
@@ -52,7 +57,7 @@ class KuesionerKabController extends Controller
     }
 
     /**
-     * Simpan jawaban 15 butir skala Likert 1-5 untuk Pre-Test atau Post-Test.
+     * Simpan jawaban 15 butir KAB (0/1 untuk objektif_bs dan 1–5 untuk likert_5) pada Pre-Test, Post-Test, atau Retensi.
      */
     public function store(Request $request, string $tahap): RedirectResponse
     {
@@ -62,6 +67,12 @@ class KuesionerKabController extends Controller
             return redirect()
                 ->route('mahasiswa.simulasi.index')
                 ->with('peringatan', 'Post-Test KAB hanya dapat diisi setelah seluruh skenario simulasi diselesaikan.');
+        }
+
+        if ($tahap === 'retensi' && ! $mahasiswa->sudahEvaluasiSus()) {
+            return redirect()
+                ->route('mahasiswa.evaluasi-sus.index')
+                ->with('peringatan', 'Post-Test Retensi hanya dapat diisi setelah Evaluasi SUS selesai.');
         }
 
         $daftarPertanyaan = PertanyaanKab::query()
@@ -94,9 +105,15 @@ class KuesionerKabController extends Controller
 
         foreach ($daftarPertanyaan as $butir) {
             $kunci = 'jawaban.'.$butir->id;
-            $aturan[$kunci] = ['required', 'integer', 'between:1,5'];
-            $pesan[$kunci.'.required'] = "Butir {$butir->kode_butir} wajib dipilih pada skala 1 sampai 5.";
-            $pesan[$kunci.'.between'] = "Nilai skala pada butir {$butir->kode_butir} harus bernilai antara 1 sampai 5.";
+            if ($butir->tipe_jawaban === 'objektif_bs') {
+                $aturan[$kunci] = ['required', 'integer', 'in:0,1'];
+                $pesan[$kunci.'.required'] = "Butir {$butir->kode_butir} wajib dipilih antara BENAR atau SALAH.";
+                $pesan[$kunci.'.in'] = "Jawaban pada butir objektif {$butir->kode_butir} harus bernilai BENAR atau SALAH.";
+            } else {
+                $aturan[$kunci] = ['required', 'integer', 'between:1,5'];
+                $pesan[$kunci.'.required'] = "Butir {$butir->kode_butir} wajib dipilih pada skala 1 sampai 5.";
+                $pesan[$kunci.'.between'] = "Nilai skala pada butir {$butir->kode_butir} harus bernilai antara 1 sampai 5.";
+            }
         }
 
         $tervalidasi = $request->validate($aturan, $pesan);
@@ -122,6 +139,12 @@ class KuesionerKabController extends Controller
             return redirect()
                 ->route('mahasiswa.modul.index')
                 ->with('berhasil', 'Pre-Test KAB berhasil disimpan! Tahap 2 (Modul Edukasi) dan Tahap 3 (Arena Simulasi 2D) kini telah terbuka.');
+        }
+
+        if ($tahap === 'retensi') {
+            return redirect()
+                ->route('mahasiswa.evaluasi-sus.index')
+                ->with('berhasil', 'Post-Test Retensi KAB berhasil disimpan! Terima kasih atas kontribusi longitudinal Anda.');
         }
 
         return redirect()

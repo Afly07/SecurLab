@@ -77,12 +77,29 @@
 
                 @if ($ringkasan['knowing_doing_gap'] !== null)
                     <div class="mt-4 border-l-[3px] border-[#FCEE0A] bg-[#090A0F] p-4 text-xs">
-                        <span class="font-mono font-bold tabular-nums text-[#FCEE0A]">KNOWING–DOING GAP: {{ number_format($ringkasan['knowing_doing_gap'], 1) }} POIN</span>
+                        <span class="font-mono font-bold tabular-nums text-[#FCEE0A]">KOMPARASI GAP (B_PRE − SIMULASI): {{ number_format($ringkasan['knowing_doing_gap'], 1) }} POIN</span>
                         <p class="mt-1 leading-relaxed text-[#9CA3B8]">
-                            Selisih antara klaim perilaku awal (Behavior Pre-Test: {{ number_format($ringkasan['pre_test']['behavior'], 1) }}) dengan tindakan aktual di Arena Simulasi ({{ number_format($ringkasan['rata_simulasi'] ?? 0, 1) }}).
+                            Selisih skala seragam 0–100% antara perilaku awal (Behavior Pre-Test: {{ number_format($ringkasan['pre_test']['behavior'], 1) }}%) dengan tindakan aktual di Arena Simulasi ({{ number_format($ringkasan['rata_simulasi'] ?? 0, 1) }}%).
                         </p>
                     </div>
                 @endif
+
+                <div class="mt-4 border-t border-white/10 pt-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="font-mono text-[11px] font-bold uppercase text-[#00F0FF]">FASE RETENSI (1–2 MINGGU PASCA-SESI)</p>
+                        <p class="text-xs text-[#9CA3B8]">
+                            @if (!empty($ringkasan['retensi']['lengkap']))
+                                Rata-rata Retensi KAB: <strong class="font-mono text-[#00E599]">{{ number_format($ringkasan['retensi']['rata_rata'], 1) }}%</strong>
+                            @else
+                                Opsional bagi subsampel evaluasi retensi tertunda.
+                            @endif
+                        </p>
+                    </div>
+                    <a href="{{ route('mahasiswa.kab.tampil', 'retensi') }}"
+                       class="inline-flex min-h-[40px] items-center rounded-sm border border-[#00F0FF]/50 bg-[#00F0FF]/10 px-4 py-2 font-mono text-xs font-bold text-[#00F0FF] hover:bg-[#00F0FF]/20 transition">
+                        {{ !empty($ringkasan['retensi']['lengkap']) ? 'LIHAT RETENSI →' : 'BUKA RETENSI →' }}
+                    </a>
+                </div>
             </section>
 
             <!-- Rekap 6 Skenario -->

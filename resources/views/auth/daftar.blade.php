@@ -83,6 +83,21 @@
                 </div>
             </div>
 
+            <!-- Variabel Kontrol Riset (Opsional - Proposal FINAL-v5) -->
+            <div class="rounded-sm border border-white/10 bg-[#090A0F] p-4 space-y-2.5">
+                <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#FCEE0A]">DATA KONTROL RISET (OPSIONAL)</p>
+                <label class="flex min-h-[44px] items-center gap-3 text-xs text-[#F3F4F6] cursor-pointer">
+                    <input type="checkbox" name="pernah_prasurvei" value="1" @checked(old('pernah_prasurvei'))
+                           class="h-4 w-4 shrink-0 rounded-sm border-white/25 bg-[#12141E] text-[#FCEE0A]">
+                    <span>Saya pernah mengisi kuesioner pra-survei awal penelitian keamanan informasi sebelumnya.</span>
+                </label>
+                <label class="flex min-h-[44px] items-center gap-3 text-xs text-[#F3F4F6] cursor-pointer">
+                    <input type="checkbox" name="sudah_mk_keamanan" value="1" @checked(old('sudah_mk_keamanan'))
+                           class="h-4 w-4 shrink-0 rounded-sm border-white/25 bg-[#12141E] text-[#FCEE0A]">
+                    <span>Saya sudah atau sedang menempuh mata kuliah Keamanan Informasi.</span>
+                </label>
+            </div>
+
             <!-- Informed Consent -->
             <div class="rounded-sm border border-white/10 border-l-[3px] border-l-[#00F0FF] bg-[#090A0F] p-4">
                 <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#00F0FF]">PERSETUJUAN ETIK PENELITIAN (INFORMED CONSENT)</p>

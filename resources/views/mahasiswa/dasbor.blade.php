@@ -22,6 +22,31 @@
 @endphp
 
 <div class="space-y-8">
+    @if (!empty($tampilkanUndanganRetensi))
+        <!-- Banner Undangan Post-Test Retensi (1-2 Minggu Pasca-Sesi) -->
+        <section class="cp-panel rounded-sm border-l-[3px] border-l-[#00F0FF] p-5 sm:p-6">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#00F0FF]">
+                        // PENGUKURAN LONGITUDINAL (1–2 MINGGU PASCA-SESI)
+                    </span>
+                    <h2 class="mt-1 font-hud text-2xl font-bold text-[#F3F4F6]">
+                        {{ $ringkasan['retensi']['lengkap'] ? 'POST-TEST RETENSI TELAH TERSIMPAN' : 'UNDANGAN PENGISIAN POST-TEST RETENSI KAB' }}
+                    </h2>
+                    <p class="mt-1 text-xs leading-relaxed text-[#9CA3B8]">
+                        {{ $ringkasan['retensi']['lengkap']
+                            ? 'Terima kasih! Data retensi kesadaran keamanan informasi Anda telah terekam sebesar ' . number_format($ringkasan['retensi']['rata_rata'], 1) . '%.'
+                            : 'Anda diundang mengisi kembali 15 butir instrumen KAB untuk mengukur daya tahan (retensi) pengetahuan, sikap, dan perilaku keamanan informasi.' }}
+                    </p>
+                </div>
+                <a href="{{ route('mahasiswa.kab.tampil', 'retensi') }}"
+                   class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-sm border border-[#00F0FF]/50 bg-[#00F0FF]/10 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#00F0FF] hover:bg-[#00F0FF]/20 transition">
+                    {{ $ringkasan['retensi']['lengkap'] ? 'TINJAU HASIL RETENSI →' : 'ISI POST-TEST RETENSI →' }}
+                </a>
+            </div>
+        </section>
+    @endif
+
     <!-- Header Identitas + Tactical Telemetry Strip (Tanpa Card-in-Card) -->
     <section class="cp-panel rounded-sm">
         <div class="flex flex-col justify-between gap-4 border-b border-white/10 p-6 sm:flex-row sm:items-center">

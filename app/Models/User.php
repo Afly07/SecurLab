@@ -28,6 +28,8 @@ class User extends Authenticatable
         'angkatan',
         'jenis_kelamin',
         'persetujuan_etik',
+        'pernah_prasurvei',
+        'sudah_mk_keamanan',
     ];
 
     /**
@@ -51,6 +53,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'angkatan' => 'integer',
             'persetujuan_etik' => 'datetime',
+            'pernah_prasurvei' => 'boolean',
+            'sudah_mk_keamanan' => 'boolean',
         ];
     }
 
@@ -63,7 +67,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Relasi ke seluruh jawaban kuesioner KAB (Pre-Test & Post-Test).
+     * Relasi ke seluruh jawaban kuesioner KAB (Pre-Test, Post-Test, & Retensi).
      */
     public function jawabanKab(): HasMany
     {
@@ -159,6 +163,25 @@ class User extends Authenticatable
     }
 
     /**
+     * Periksa apakah mahasiswa telah menyelesaikan seluruh butir Post-Test Retensi KAB aktif.
+     */
+    public function sudahRetensi(?int $targetJumlah = null): bool
+    {
+        $target = $targetJumlah ?? PertanyaanKab::query()->where('status_aktif', true)->count();
+
+        if ($target === 0) {
+            return false;
+        }
+
+        $terjawab = $this->jawabanKab()
+            ->where('tahap', 'retensi')
+            ->whereHas('pertanyaanKab', fn ($q) => $q->where('status_aktif', true))
+            ->count();
+
+        return $terjawab >= $target;
+    }
+
+    /**
      * Periksa apakah mahasiswa telah mengisi evaluasi SUS.
      */
     public function sudahEvaluasiSus(): bool
@@ -167,7 +190,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Periksa apakah mahasiswa telah menuntaskan seluruh 5 tahapan.
+     * Periksa apakah mahasiswa telah menuntaskan seluruh 5 tahapan inti.
      */
     public function sudahSelesaiSemuaTahap(?int $targetPertanyaan = null, ?int $targetSkenario = null): bool
     {

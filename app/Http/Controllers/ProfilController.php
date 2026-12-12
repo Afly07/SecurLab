@@ -42,6 +42,8 @@ class ProfilController extends Controller
         if ($pengguna->adalahMahasiswa()) {
             $aturan['angkatan'] = ['required', 'integer', 'min:2018', 'max:2030'];
             $aturan['jenis_kelamin'] = ['required', 'in:L,P'];
+            $aturan['pernah_prasurvei'] = ['nullable', 'boolean'];
+            $aturan['sudah_mk_keamanan'] = ['nullable', 'boolean'];
         }
 
         $tervalidasi = $request->validate(
@@ -66,6 +68,8 @@ class ProfilController extends Controller
         if ($pengguna->adalahMahasiswa()) {
             $atribut['angkatan'] = (int) $tervalidasi['angkatan'];
             $atribut['jenis_kelamin'] = $tervalidasi['jenis_kelamin'];
+            $atribut['pernah_prasurvei'] = $request->boolean('pernah_prasurvei');
+            $atribut['sudah_mk_keamanan'] = $request->boolean('sudah_mk_keamanan');
         }
 
         $pengguna->update($atribut);

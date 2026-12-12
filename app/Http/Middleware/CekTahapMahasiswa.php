@@ -14,7 +14,7 @@ class CekTahapMahasiswa
     ) {}
 
     /**
-     * Kunci akses tahapan secara sekuensial berdasarkan progres termemoisasi mahasiswa (FR-04).
+     * Kunci akses tahapan secara sekuensial berdasarkan progres termemoisasi mahasiswa (FR-04 & FR-06).
      */
     public function handle(Request $request, Closure $next, string $gerbang): Response
     {
@@ -34,8 +34,13 @@ class CekTahapMahasiswa
             }
         }
 
-        if ($gerbang === 'kab' && $request->route('tahap') === 'post_test') {
-            $gerbang = 'buka_post_test';
+        if ($gerbang === 'kab') {
+            $tahapKab = (string) $request->route('tahap');
+            if ($tahapKab === 'post_test') {
+                $gerbang = 'buka_post_test';
+            } elseif ($tahapKab === 'retensi') {
+                $gerbang = 'buka_retensi';
+            }
         }
 
         if ($gerbang === 'buka_post_test') {
@@ -52,7 +57,7 @@ class CekTahapMahasiswa
             }
         }
 
-        if ($gerbang === 'buka_sus') {
+        if ($gerbang === 'buka_sus' || $gerbang === 'buka_retensi') {
             if (! $progres['sudah_pre_test']) {
                 return redirect()
                     ->route('mahasiswa.kab.tampil', 'pre_test')
@@ -69,6 +74,12 @@ class CekTahapMahasiswa
                 return redirect()
                     ->route('mahasiswa.kab.tampil', 'post_test')
                     ->with('peringatan', 'Evaluasi SUS hanya terbuka setelah Anda menyelesaikan Tahap 4 (Post-Test KAB).');
+            }
+
+            if ($gerbang === 'buka_retensi' && ! $progres['sudah_sus']) {
+                return redirect()
+                    ->route('mahasiswa.evaluasi-sus.index')
+                    ->with('peringatan', 'Post-Test Retensi KAB hanya terbuka setelah Anda menuntaskan Evaluasi SUS.');
             }
         }
 

@@ -66,6 +66,8 @@ class MahasiswaController extends Controller
                 'angkatan' => ['required', 'integer', 'min:2018', 'max:2030'],
                 'jenis_kelamin' => ['required', 'in:L,P'],
                 'password' => ['required', 'string', 'min:8'],
+                'pernah_prasurvei' => ['nullable', 'boolean'],
+                'sudah_mk_keamanan' => ['nullable', 'boolean'],
             ],
             [
                 'nama.required' => 'Nama lengkap mahasiswa wajib diisi.',
@@ -88,6 +90,8 @@ class MahasiswaController extends Controller
             'angkatan' => (int) $tervalidasi['angkatan'],
             'jenis_kelamin' => $tervalidasi['jenis_kelamin'],
             'persetujuan_etik' => now(),
+            'pernah_prasurvei' => $request->boolean('pernah_prasurvei'),
+            'sudah_mk_keamanan' => $request->boolean('sudah_mk_keamanan'),
         ]);
 
         return redirect()
@@ -134,6 +138,8 @@ class MahasiswaController extends Controller
                 'angkatan' => ['required', 'integer', 'min:2018', 'max:2030'],
                 'jenis_kelamin' => ['required', 'in:L,P'],
                 'password' => ['nullable', 'string', 'min:8'],
+                'pernah_prasurvei' => ['nullable', 'boolean'],
+                'sudah_mk_keamanan' => ['nullable', 'boolean'],
             ],
             [
                 'nama.required' => 'Nama lengkap mahasiswa wajib diisi.',
@@ -153,6 +159,8 @@ class MahasiswaController extends Controller
             'nim' => $tervalidasi['nim'],
             'angkatan' => (int) $tervalidasi['angkatan'],
             'jenis_kelamin' => $tervalidasi['jenis_kelamin'],
+            'pernah_prasurvei' => $request->boolean('pernah_prasurvei'),
+            'sudah_mk_keamanan' => $request->boolean('sudah_mk_keamanan'),
         ];
 
         if (! empty($tervalidasi['password'])) {

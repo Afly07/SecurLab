@@ -8,15 +8,17 @@ use App\Models\SkenarioSimulasi;
 use App\Models\User;
 use App\Services\KalkulatorRisetService;
 use App\Services\PdfLaporanService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanController extends Controller
 {
     /**
-     * Tampilkan tabel rekapitulasi laporan penelitian (KAB, Simulasi, Knowing-Doing Gap, SUS).
+     * Tampilkan tabel rekapitulasi laporan penelitian terpseudonimisasi sesuai UU PDP No. 27/2022 (R01..Rn).
      */
     public function index(Request $request, KalkulatorRisetService $kalkulator): View
     {
@@ -29,16 +31,36 @@ class LaporanController extends Controller
             ->orderByDesc('angkatan')
             ->pluck('angkatan');
 
+        $undanganRetensiAktif = (bool) Cache::get('securlab_undangan_retensi_aktif', false);
+
         return view('admin.laporan.index', compact(
             'barisLaporan',
             'ringkasanKolektif',
             'daftarAngkatan',
-            'filter'
+            'filter',
+            'undanganRetensiAktif'
         ));
     }
 
     /**
-     * Ekspor laporan teranonimisasi (R01..Rn) dalam format CSV atau PDF.
+     * Aktifkan atau nonaktifkan banner undangan Post-Test Retensi pada Dasbor Mahasiswa (FR-06).
+     */
+    public function toggleRetensi(): RedirectResponse
+    {
+        $statusBaru = ! (bool) Cache::get('securlab_undangan_retensi_aktif', false);
+        Cache::forever('securlab_undangan_retensi_aktif', $statusBaru);
+
+        $pesan = $statusBaru
+            ? 'Banner undangan Post-Test Retensi (1–2 Minggu) telah DIAKTIFKAN pada Dasbor Mahasiswa yang sudah tuntas.'
+            : 'Banner undangan Post-Test Retensi dikembalikan ke mode otomatis (>= 7 hari pasca-sesi).';
+
+        return redirect()
+            ->route('admin.laporan.index')
+            ->with('berhasil', $pesan);
+    }
+
+    /**
+     * Ekspor laporan terpseudonimisasi (R01..Rn, bebas nama/NIM/email) dalam format CSV atau PDF.
      */
     public function ekspor(
         Request $request,
@@ -50,7 +72,7 @@ class LaporanController extends Controller
         $tanggal = now()->format('Ymd-His');
 
         if ($format === 'csv') {
-            $namaBerkas = "laporan-securlab-anonim-{$tanggal}.csv";
+            $namaBerkas = "laporan-securlab-uupdp-{$tanggal}.csv";
 
             return response()->streamDownload(function () use ($barisLaporan): void {
                 $keluaran = fopen('php://output', 'w');
@@ -65,16 +87,22 @@ class LaporanController extends Controller
                     'Kode_Responden',
                     'Angkatan',
                     'Jenis_Kelamin',
+                    'Pernah_Prasurvei',
+                    'Sudah_MK_Keamanan',
                     'Pre_Knowledge',
                     'Pre_Attitude',
                     'Pre_Behavior',
                     'Pre_Rata_Rata',
                     'Rata_Skor_Simulasi',
-                    'Knowing_Doing_Gap',
+                    'Komparasi_Gap_BPre_Simulasi',
                     'Post_Knowledge',
                     'Post_Attitude',
                     'Post_Behavior',
                     'Post_Rata_Rata',
+                    'Retensi_Knowledge',
+                    'Retensi_Attitude',
+                    'Retensi_Behavior',
+                    'Retensi_Rata_Rata',
                     'Skor_SUS',
                     'Kategori_SUS',
                     'Status_Selesai_5_Tahap',
@@ -85,6 +113,8 @@ class LaporanController extends Controller
                         $baris['kode_responden'],
                         $baris['angkatan'] ?? '-',
                         $baris['jenis_kelamin'] ?? '-',
+                        $baris['pernah_prasurvei'] ? 'Ya' : 'Tidak',
+                        $baris['sudah_mk_keamanan'] ? 'Ya' : 'Tidak',
                         $baris['pre_k'] ?? '-',
                         $baris['pre_a'] ?? '-',
                         $baris['pre_b'] ?? '-',
@@ -95,6 +125,10 @@ class LaporanController extends Controller
                         $baris['post_a'] ?? '-',
                         $baris['post_b'] ?? '-',
                         $baris['post_rata'] ?? '-',
+                        $baris['retensi_k'] ?? '-',
+                        $baris['retensi_a'] ?? '-',
+                        $baris['retensi_b'] ?? '-',
+                        $baris['retensi_rata'] ?? '-',
                         $baris['skor_sus'] ?? '-',
                         $baris['kategori_sus'] ?? '-',
                         $baris['selesai_semua'] ? 'Selesai' : 'Belum Selesai',
@@ -108,7 +142,7 @@ class LaporanController extends Controller
         }
 
         $kontenPdf = $pdfService->buatDokumenPdf($barisLaporan, $ringkasanKolektif);
-        $namaPdf = "laporan-securlab-anonim-{$tanggal}.pdf";
+        $namaPdf = "laporan-securlab-uupdp-{$tanggal}.pdf";
 
         return response($kontenPdf, 200, [
             'Content-Type' => 'application/pdf',
@@ -117,7 +151,7 @@ class LaporanController extends Controller
     }
 
     /**
-     * Susun data analitik dan berikan kode anonim berurutan R01, R02, ..., Rn.
+     * Susun data analitik terpseudonimisasi R01..Rn TANPA menyertakan nama, NIM, atau email individu (UU PDP No. 27/2022).
      *
      * @return array{0: list<array<string, mixed>>, 1: array<string, mixed>, 2: array<string, string>}
      */
@@ -126,7 +160,8 @@ class LaporanController extends Controller
         $filter = [
             'angkatan' => trim($request->string('angkatan')->toString()),
             'status_selesai' => trim($request->string('status_selesai')->toString()),
-            'nim' => trim($request->string('nim')->toString()),
+            'pernah_prasurvei' => trim($request->string('pernah_prasurvei')->toString()),
+            'sudah_mk_keamanan' => trim($request->string('sudah_mk_keamanan')->toString()),
         ];
 
         $totalPertanyaan = PertanyaanKab::query()->where('status_aktif', true)->count();
@@ -136,7 +171,8 @@ class LaporanController extends Controller
             ->with(['jawabanKab.pertanyaanKab', 'riwayatSimulasi.opsiSimulasi', 'evaluasiSus'])
             ->where('peran', 'mahasiswa')
             ->when($filter['angkatan'] !== '', fn ($q) => $q->where('angkatan', (int) $filter['angkatan']))
-            ->when($filter['nim'] !== '', fn ($q) => $q->where('nim', 'like', '%'.$filter['nim'].'%'))
+            ->when($filter['pernah_prasurvei'] !== '', fn ($q) => $q->where('pernah_prasurvei', $filter['pernah_prasurvei'] === '1'))
+            ->when($filter['sudah_mk_keamanan'] !== '', fn ($q) => $q->where('sudah_mk_keamanan', $filter['sudah_mk_keamanan'] === '1'))
             ->orderBy('id')
             ->get();
 
@@ -158,10 +194,10 @@ class LaporanController extends Controller
 
             $barisLaporan[] = [
                 'kode_responden' => $kodeAnonim,
-                'nama' => $mhs->nama,
-                'nim' => $mhs->nim,
                 'angkatan' => $mhs->angkatan,
                 'jenis_kelamin' => $mhs->jenis_kelamin,
+                'pernah_prasurvei' => (bool) $mhs->pernah_prasurvei,
+                'sudah_mk_keamanan' => (bool) $mhs->sudah_mk_keamanan,
                 'pre_k' => $hitung['pre_test']['lengkap'] ? $hitung['pre_test']['knowledge'] : null,
                 'pre_a' => $hitung['pre_test']['lengkap'] ? $hitung['pre_test']['attitude'] : null,
                 'pre_b' => $hitung['pre_test']['lengkap'] ? $hitung['pre_test']['behavior'] : null,
@@ -172,6 +208,10 @@ class LaporanController extends Controller
                 'post_a' => $hitung['post_test']['lengkap'] ? $hitung['post_test']['attitude'] : null,
                 'post_b' => $hitung['post_test']['lengkap'] ? $hitung['post_test']['behavior'] : null,
                 'post_rata' => $hitung['post_test']['lengkap'] ? $hitung['post_test']['rata_rata'] : null,
+                'retensi_k' => $hitung['retensi']['lengkap'] ? $hitung['retensi']['knowledge'] : null,
+                'retensi_a' => $hitung['retensi']['lengkap'] ? $hitung['retensi']['attitude'] : null,
+                'retensi_b' => $hitung['retensi']['lengkap'] ? $hitung['retensi']['behavior'] : null,
+                'retensi_rata' => $hitung['retensi']['lengkap'] ? $hitung['retensi']['rata_rata'] : null,
                 'skor_sus' => $hitung['skor_sus'],
                 'kategori_sus' => $hitung['kategori_sus'],
                 'selesai_semua' => $hitung['selesai_semua'],
@@ -181,13 +221,16 @@ class LaporanController extends Controller
         $koleksi = collect($barisLaporan);
         $koleksiSimulasi = $koleksi->whereNotNull('rata_simulasi');
         $koleksiGap = $koleksi->whereNotNull('knowing_doing_gap');
+        $koleksiRetensi = $koleksi->whereNotNull('retensi_rata');
         $koleksiSus = $koleksi->whereNotNull('skor_sus');
 
         $ringkasanKolektif = [
             'total_responden' => $koleksi->count(),
             'selesai_semua' => $koleksi->where('selesai_semua', true)->count(),
+            'selesai_retensi' => $koleksiRetensi->count(),
             'rata_simulasi' => $koleksiSimulasi->isNotEmpty() ? round((float) $koleksiSimulasi->avg('rata_simulasi'), 2) : null,
             'rata_gap' => $koleksiGap->isNotEmpty() ? round((float) $koleksiGap->avg('knowing_doing_gap'), 2) : null,
+            'rata_retensi' => $koleksiRetensi->isNotEmpty() ? round((float) $koleksiRetensi->avg('retensi_rata'), 2) : null,
             'rata_sus' => $koleksiSus->isNotEmpty() ? round((float) $koleksiSus->avg('skor_sus'), 2) : null,
         ];
 

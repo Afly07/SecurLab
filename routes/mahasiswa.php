@@ -15,11 +15,11 @@ Route::prefix('mahasiswa')
 
         Route::middleware('tahap:kab')->group(function (): void {
             Route::get('/kab/{tahap}', [KuesionerKabController::class, 'show'])
-                ->whereIn('tahap', ['pre_test', 'post_test'])
+                ->whereIn('tahap', ['pre_test', 'post_test', 'retensi'])
                 ->name('kab.tampil');
 
             Route::post('/kab/{tahap}', [KuesionerKabController::class, 'store'])
-                ->whereIn('tahap', ['pre_test', 'post_test'])
+                ->whereIn('tahap', ['pre_test', 'post_test', 'retensi'])
                 ->name('kab.simpan');
         });
 

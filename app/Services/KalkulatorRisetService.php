@@ -30,9 +30,19 @@ class KalkulatorRisetService
     /**
      * Cache in-memory per siklus HTTP request untuk progres navigasi mahasiswa berdasarkan user_id.
      *
-     * @var array<int, array{sudah_pre_test: bool, simulasi_selesai: int, total_skenario: int, semua_simulasi: bool, sudah_post_test: bool, sudah_sus: bool}>
+     * @var array<int, array{sudah_pre_test: bool, simulasi_selesai: int, total_skenario: int, semua_simulasi: bool, sudah_post_test: bool, sudah_sus: bool, sudah_retensi: bool}>
      */
     private array $memoProgresPengguna = [];
+
+    /**
+     * Bersihkan memoization in-memory.
+     */
+    public function resetMemo(): void
+    {
+        $this->memoButirKab = null;
+        $this->memoTotalSkenario = null;
+        $this->memoProgresPengguna = [];
+    }
 
     /**
      * Pastikan memo hanya bertahan dalam 1 objek HTTP Request yang sama.
@@ -44,16 +54,6 @@ class KalkulatorRisetService
             $this->resetMemo();
             $this->idRequestAktif = $idSekarang;
         }
-    }
-
-    /**
-     * Bersihkan memoization in-memory (berguna saat data berubah di dalam siklus request/test yang sama).
-     */
-    public function resetMemo(): void
-    {
-        $this->memoButirKab = null;
-        $this->memoTotalSkenario = null;
-        $this->memoProgresPengguna = [];
     }
 
     /**
@@ -106,9 +106,9 @@ class KalkulatorRisetService
     }
 
     /**
-     * Ambil progres navigasi 5 tahap mahasiswa dengan memoization per siklus request (FR-04).
+     * Ambil progres navigasi mahasiswa dengan memoization per siklus request (FR-04).
      *
-     * @return array{sudah_pre_test: bool, simulasi_selesai: int, total_skenario: int, semua_simulasi: bool, sudah_post_test: bool, sudah_sus: bool}
+     * @return array{sudah_pre_test: bool, simulasi_selesai: int, total_skenario: int, semua_simulasi: bool, sudah_post_test: bool, sudah_sus: bool, sudah_retensi: bool}
      */
     public function progresNavigasiMahasiswa(User $mahasiswa): array
     {
@@ -127,6 +127,7 @@ class KalkulatorRisetService
         $semuaSimulasi = $totalSkenario > 0 && $simulasiSelesai >= $totalSkenario;
         $sudahPost = $mahasiswa->sudahPostTest($totalPertanyaan);
         $sudahSus = $mahasiswa->sudahEvaluasiSus();
+        $sudahRetensi = $mahasiswa->sudahRetensi($totalPertanyaan);
 
         $this->memoProgresPengguna[$mahasiswa->id] = [
             'sudah_pre_test' => $sudahPre,
@@ -135,14 +136,16 @@ class KalkulatorRisetService
             'semua_simulasi' => $semuaSimulasi,
             'sudah_post_test' => $sudahPost,
             'sudah_sus' => $sudahSus,
+            'sudah_retensi' => $sudahRetensi,
         ];
 
         return $this->memoProgresPengguna[$mahasiswa->id];
     }
 
     /**
-     * Hitung indeks dimensi KAB secara dinamis berdasarkan jumlah butir aktif per dimensi (FR-04).
-     * Rumus: (Total Skor Dimensi / max(jumlahButirDimensi * 5, 1)) * 100.
+     * Hitung indeks dimensi KAB skala seragam 0–100% sesuai Proposal FINAL-v5 (PRD v3.0 FR-04):
+     * - Knowledge (objektif_bs): (Total Benar / max(jumlahButirK, 1)) * 100
+     * - Attitude & Behavior (likert_5 + reverse-coded): ((TotalEfektif - jumlahButir) / max(jumlahButir * 4, 1)) * 100
      *
      * @param  Collection<int, JawabanKab>  $daftarJawaban
      * @return array{knowledge: float, attitude: float, behavior: float, rata_rata: float, lengkap: bool}
@@ -162,17 +165,29 @@ class KalkulatorRisetService
         $jumlahButirA = $distribusi['attitude'] > 0 ? $distribusi['attitude'] : $butirA->count();
         $jumlahButirB = $distribusi['behavior'] > 0 ? $distribusi['behavior'] : $butirB->count();
 
-        $maksSkorK = max($jumlahButirK * 5, 1);
-        $maksSkorA = max($jumlahButirA * 5, 1);
-        $maksSkorB = max($jumlahButirB * 5, 1);
+        // 1. Knowledge Objektif (0–100%)
+        if ($butirK->isEmpty()) {
+            $indeksK = 0.0;
+        } else {
+            $totalBenarK = 0.0;
+            foreach ($butirK as $j) {
+                $p = $j->pertanyaanKab;
+                if ($p && $p->tipe_jawaban === 'objektif_bs') {
+                    $totalBenarK += ((bool) $j->nilai_likert === (bool) $p->kunci_benar) ? 1.0 : 0.0;
+                } else {
+                    $efektif = ($p && $p->skor_terbalik) ? (6 - (int) $j->nilai_likert) : (int) $j->nilai_likert;
+                    $totalBenarK += max(0.0, ($efektif - 1) / 4);
+                }
+            }
+            $indeksK = round(($totalBenarK / max($jumlahButirK, 1)) * 100, 2);
+        }
 
-        $skorKnowledge = (int) $butirK->sum('nilai_likert');
-        $skorAttitude = (int) $butirA->sum('nilai_likert');
-        $skorBehavior = (int) $butirB->sum('nilai_likert');
+        // 2. Attitude Min-Max 0–100% + Reverse-Coding
+        $indeksA = $this->hitungMinMaxLikert($butirA, $jumlahButirA);
 
-        $indeksK = round(($skorKnowledge / $maksSkorK) * 100, 2);
-        $indeksA = round(($skorAttitude / $maksSkorA) * 100, 2);
-        $indeksB = round(($skorBehavior / $maksSkorB) * 100, 2);
+        // 3. Behavior Min-Max 0–100% + Reverse-Coding
+        $indeksB = $this->hitungMinMaxLikert($butirB, $jumlahButirB);
+
         $rataRata = round(($indeksK + $indeksA + $indeksB) / 3, 2);
 
         return [
@@ -185,7 +200,31 @@ class KalkulatorRisetService
     }
 
     /**
-     * Hitung ringkasan analitik lengkap satu mahasiswa (Pre-Test, Post-Test, Simulasi, Knowing-Doing Gap, SUS).
+     * Hitung normalisasi Min-Max 0–100% untuk butir Likert 1–5 dengan dukungan reverse-coding (6 - nilai).
+     *
+     * @param  Collection<int, JawabanKab>  $jawabanDimensi
+     */
+    private function hitungMinMaxLikert(Collection $jawabanDimensi, int $jumlahButir): float
+    {
+        if ($jawabanDimensi->isEmpty() || $jumlahButir <= 0) {
+            return 0.0;
+        }
+
+        $totalEfektif = 0;
+        foreach ($jawabanDimensi as $j) {
+            $p = $j->pertanyaanKab;
+            $nilai = (int) $j->nilai_likert;
+            $totalEfektif += ($p && $p->skor_terbalik) ? (6 - $nilai) : $nilai;
+        }
+
+        $terjawab = $jawabanDimensi->count();
+        $pengurangMin = min($jumlahButir, $terjawab);
+
+        return max(0.0, round((($totalEfektif - $pengurangMin) / max($jumlahButir * 4, 1)) * 100, 2));
+    }
+
+    /**
+     * Hitung ringkasan analitik lengkap satu mahasiswa (Pre-Test, Post-Test, Retensi, Simulasi, Gap, SUS).
      *
      * @return array<string, mixed>
      */
@@ -209,6 +248,7 @@ class KalkulatorRisetService
 
         $preTest = $this->hitungIndeksKab($jawaban, 'pre_test', $targetSoal);
         $postTest = $this->hitungIndeksKab($jawaban, 'post_test', $targetSoal);
+        $retensi = $this->hitungIndeksKab($jawaban, 'retensi', $targetSoal);
 
         $jumlahSimulasi = $riwayat
             ->pluck('opsiSimulasi.skenario_simulasi_id')
@@ -235,6 +275,7 @@ class KalkulatorRisetService
         return [
             'pre_test' => $preTest,
             'post_test' => $postTest,
+            'retensi' => $retensi,
             'jumlah_simulasi' => $jumlahSimulasi,
             'target_skenario' => $targetSim,
             'rata_simulasi' => $rataSimulasi,

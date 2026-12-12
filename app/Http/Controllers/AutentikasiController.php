@@ -51,6 +51,8 @@ class AutentikasiController extends Controller
                 'jenis_kelamin' => ['required', 'in:L,P'],
                 'password' => ['required', 'string', 'min:8', 'confirmed'],
                 'persetujuan_etik' => ['accepted'],
+                'pernah_prasurvei' => ['nullable', 'boolean'],
+                'sudah_mk_keamanan' => ['nullable', 'boolean'],
             ],
             [
                 'nama.required' => 'Nama lengkap wajib diisi.',
@@ -81,6 +83,8 @@ class AutentikasiController extends Controller
             'angkatan' => (int) $tervalidasi['angkatan'],
             'jenis_kelamin' => $tervalidasi['jenis_kelamin'],
             'persetujuan_etik' => now(),
+            'pernah_prasurvei' => $request->boolean('pernah_prasurvei'),
+            'sudah_mk_keamanan' => $request->boolean('sudah_mk_keamanan'),
         ]);
 
         Auth::login($mahasiswa);

@@ -1,110 +1,119 @@
-# SecurLab v2.0 — Edukasi & Simulasi Kesadaran Keamanan Informasi 2D
+# SecurLab v3.0 — Edukasi & Simulasi Kesadaran Keamanan Informasi 2D
 
-**SecurLab** adalah aplikasi web edukasi *micro-learning* berbasis referensi ilmiah dan arena simulasi keputusan interaktif 2D bergaya **Night City Clean HUD (Cyberpunk 2077)** untuk mengukur serta meningkatkan kesadaran keamanan informasi mahasiswa melalui instrumen **KAB (*Knowledge, Attitude, Behavior*)**, analisis ***Knowing–Doing Gap***, dan evaluasi kelayakan **SUS (*System Usability Scale*)**.
+**SecurLab v3.0** adalah aplikasi web edukasi *micro-learning* berbasis literatur ilmiah dan arena simulasi keputusan interaktif 2D bergaya **Night City Clean HUD (Cyberpunk 2077)** yang disinkronkan 100% dengan **Proposal Penelitian FINAL-v5** pada **Program Studi Sistem Informasi, Fakultas Sains dan Teknologi, UIN Raden Fatah Palembang**.
 
-Dikembangkan sebagai proyek mata kuliah **Pemrograman Web Lanjutan (PWL)** dan instrumen riset pada **Program Studi Sistem Informasi, Fakultas Sains dan Teknologi, UIN Raden Fatah Palembang**.
+Sistem ini dirancang untuk mengukur dan meningkatkan kesadaran keamanan informasi mahasiswa melalui:
+1. **Instrumen KAB (*Knowledge, Attitude, Behavior*) Skala Seragam 0–100%:** Tes objektif Benar/Salah (`K1–K5`), skala Likert dengan butir *reverse-coded* (`A1, A5, B2`) yang dipetakan ke *Focus Area* **HAIS-Q**, serta pengukuran **Post-Test Retensi (1–2 minggu pasca-sesi)**.
+2. **Analisis *Knowing–Doing Gap*:** Perbandingan langsung skala `0–100%` antara klaim perilaku awal (*Behavior Pre-Test*) dan ketepatan tindakan aktual pada 6 skenario Arena Simulasi 2D.
+3. **Evaluasi Kelayakan *System Usability Scale* (SUS):** Pengukuran tingkat kegunaan sistem secara dinamis menggunakan rumus standar Brooke (`0–100`).
 
 ---
 
-## Tim Pengembang
+## Tim Pengembang (Proyek UAS PWL & Riset Prodi SI)
 
 | Nama Lengkap | NIM | GitHub | Fokus Pengembangan |
 | :--- | :--- | :--- | :--- |
-| **Lulu Faza** | `24021450006` | `@zaza` | Sistem Desain Night City Clean HUD, Alur KAB/SUS, & Kurikulum Modul Berbasis Riset |
-| **M. Ilham Alfarizi** | `24021450022` | `@muhammadilham06` | Validasi Identitas & Profil Akun (UC-03), Katalog Modul, & Komponen Interaktif Sandbox 2D |
-| **Rafly Ahmad** | `24021450028` | `@Afly07` | Arsitektur Basis Data 9 Tabel 3NF, Panel Admin, Analitik Riset, Ekspor Anonim CSV/PDF, & QA |
+| **Lulu Faza** | `24021450006` | `@zaza` | Sistem Desain Night City Clean HUD, Instrumen KAB Objektif/Retensi, & Kurikulum Modul Riset |
+| **M. Ilham Alfarizi** | `24021450022` | `@muhammadilham06` | Validasi Identitas & Variabel Kontrol, Profil Akun (UC-03), & Ethical Sandbox 2D Interaktif |
+| **Rafly Ahmad** | `24021450028` | `@Afly07` | Arsitektur 9 Tabel 3NF, Tata Kelola UU PDP Laporan Anonim, Keamanan OWASP, & QA PHPUnit |
 
 ---
 
-## Fitur Utama SecurLab v2.0
+## Rumus Normalisasi Riset Seragam (0–100%)
 
-### 1. Alur Terpandu 5 Tahap Mahasiswa (Sekuensial)
-1. **Tahap 01 — Pre-Test KAB (`/mahasiswa/kab/pre_test`):** Pemetaan awal 15 butir skala Likert 1–5 menggunakan *Segmented Likert Chips* dan *Sticky Completion Dock*.
-2. **Tahap 02 — Modul Pembelajaran Berbasis Riset (`/mahasiswa/modul`):** 3 modul *micro-learning* berbasis literatur ilmiah 2022–2026 (APA 7) pada konteks kampus (**SIMAK, E-Learning, Silayar, & Helpdesk/PUSTIPD**), dilengkapi *Filter Tab Instan*, *Sticky Reading Progress Bar*, *Auto-TOC + Scroll-Spy*, serta *Micro-Check Interaktif*.
-3. **Tahap 03 — Arena Simulasi 2D Interaktif (`/mahasiswa/simulasi`):** 6 skenario *sandbox* (`SIM-01` s.d. `SIM-06`) dengan **URL & Sender Inspector**, **Real-Time Crack-Time & Pattern Analyzer**, **Privacy Exposure Simulator**, serta kunci transaksional **1x percobaan per skenario** (`DB::transaction` + `lockForUpdate` → HTTP `409 Conflict`).
-4. **Tahap 04 — Post-Test KAB (`/mahasiswa/kab/post_test`):** Terbuka otomatis setelah seluruh `6/6` skenario simulasi tuntas untuk mengukur peningkatan kesadaran pasca-intervensi.
-5. **Tahap 05 — Evaluasi SUS & Rapor Akhir (`/mahasiswa/evaluasi-sus`):** Pengukuran 10 butir baku *System Usability Scale* (Brooke) beserta rapor akhir perbandingan Pre vs Post dan *Knowing–Doing Gap*.
+Seluruh dimensi pengukuran dinormalisasi ke rentang `0,00% – 100,00%` di `App\Services\KalkulatorRisetService`:
 
-### 2. Manajemen Profil & Keamanan Sesi (UC-03)
-- Registrasi mendukung email aktif umum (Gmail / email institusi) dengan validasi ketat pola NIM (`9–12` digit angka) dan persetujuan etik (*informed consent*).
-- Halaman **Profil Saya (`/profil`)** untuk memperbarui identitas akun dan mengganti kata sandi (dengan proteksi *read-only* pada atribut `nim` dan `peran`).
-
-### 3. Control Center Administrator & Ekspor Penelitian Anonim
-- **Dasbor Analitik (`/admin/dasbor`):** Telemetri partisipan, tingkat ketuntasan 5 tahap, rata-rata skor simulasi per skenario, dan distribusi kelayakan SUS.
-- **5 Modul CRUD Master:** Kategori Ancaman, Modul Edukasi, Skenario Simulasi (beserta 3–4 opsi jawaban dinamis), Pertanyaan KAB, dan Data Mahasiswa.
-- **Laporan & Ekspor Anonim (`/admin/laporan`):** Kalkulasi dinamis indeks dimensi KAB, *Knowing–Doing Gap*, serta unduhan **CSV (UTF-8 BOM)** dan **PDF-1.4 Landscape** dengan anonimisasi kode responden otomatis (`R01`, `R02`, ..., `Rn`).
+- **Indeks *Knowledge* Objektif (`K1–K5`, Benar/Salah):**
+  $$\text{Indeks } K = \left( \frac{\text{Jumlah Jawaban Benar}}{\text{Jumlah Butir } K} \right) \times 100$$
+- **Indeks *Attitude* & *Behavior* (`A1–A5`, `B1–B5`, Likert 1–5 + *Reverse-Coding*):**
+  Untuk butir *reverse-coded* (`A1`, `A5`, `B2`), skor efektif dihitung sebagai $6 - \text{nilai}$. Selanjutnya dinormalisasi dengan rumus *min–max*:
+  $$\text{Indeks } A \text{ atau } B = \left( \frac{\sum \text{Skor Efektif} - N_{\text{butir}}}{N_{\text{butir}} \times 4} \right) \times 100$$
+- **Selisih Komparasi (*Knowing–Doing Gap*):**
+  $$\text{Gap} = \text{Indeks Behavior Pre-Test} - \text{Rata-rata Skor Simulasi 2D}$$
 
 ---
 
 ## Arsitektur Basis Data (9 Tabel Bentuk Normal Ketiga / 3NF)
 
-1. `users` — Akun administrator & partisipan mahasiswa (`nama`, `email`, `password`, `peran`, `nim`, `angkatan`, `jenis_kelamin`, `persetujuan_etik`).
+1. `users` — Akun admin & mahasiswa beserta variabel kontrol riset (`pernah_prasurvei`, `sudah_mk_keamanan`) dan stempel `persetujuan_etik`.
 2. `kategori_ancaman` — 3 pilar ancaman (`SANDI`, `PHISHING`, `PRIVASI`).
-3. `modul_edukasi` — Materi *micro-learning* Markdown berelasi `RESTRICT` ke `kategori_ancaman`.
-4. `skenario_simulasi` — Definisi kasus & tipe antarmuka 2D (`pesan_chat`, `halaman_login`, `uji_sandi`, `privasi_akun`) tanpa kolom JSON.
-5. `opsi_simulasi` — Pilihan keputusan `[A]–[D]`, bobot skor `0–100`, dan umpan balik edukatif.
-6. `riwayat_simulasi` — Rekaman 1x keputusan mahasiswa (bebas redundansi tanpa `skenario_simulasi_id`, indeks unik `U2`).
-7. `pertanyaan_kab` — Instrumen 15 butir `knowledge`, `attitude` (`A5` bernilai `kategori_ancaman_id = NULL`), dan `behavior`.
-8. `jawaban_kab` — Jawaban skala Likert 1–5 pada `pre_test` & `post_test` (indeks unik komposit `U1`).
-9. `evaluasi_sus` — Jawaban `p1`–`p10` relasi `1:1` tanpa kolom skor turunan (dihitung dinamis melalui Eloquent Accessor `skor_sus` & `kategori_kelayakan`).
+3. `modul_edukasi` — 3 modul *micro-learning* berbasis **NIST SP 800-63B**, korpus jurnal 2022–2026 (APA 7), konteks **SIMAK/E-Learning/Silayar/PUSTIPD**, serta integrasi nilai **Tabayyun & Amanah**.
+4. `skenario_simulasi` — 6 skenario *sandbox* 2D (`SIM-01` s.d. `SIM-06`) tanpa kolom JSON.
+5. `opsi_simulasi` — Pilihan tindakan `[A]–[D]`, bobot skor `0–100`, dan penjelasan umpan balik.
+6. `riwayat_simulasi` — Rekaman keputusan 1x percobaan (bebas redundansi 3NF tanpa `skenario_simulasi_id`, indeks unik `U2`).
+7. `pertanyaan_kab` — 15 butir instrumen (`tipe_jawaban`: `objektif_bs` / `likert_5`, `kunci_benar`, `skor_terbalik`, `area_fokus_haisq`).
+8. `jawaban_kab` — Jawaban tahap `pre_test`, `post_test`, dan `retensi` (indeks unik komposit `U1`).
+9. `evaluasi_sus` — Jawaban `p1`–`p10` relasi `1:1` tanpa kolom skor turunan (Accessor `skor_sus` & `kategori_kelayakan`).
+
+---
+
+## Tata Kelola Privasi UU PDP No. 27/2022 & Daftar Periksa Keamanan OWASP
+
+### Kepatuhan UU Pelindungan Data Pribadi (UU No. 27 Tahun 2022)
+- **Informed Consent Eksplisit:** Wajib disetujui sebelum pembuatan akun partisipan.
+- **Pseudonimisasi Ketat (`R01..Rn`):** Halaman `/admin/laporan`, unduhan **CSV**, dan dokumen **PDF-1.4** murni menampilkan kode responden anonim (`R01..Rn`), demografi angkatan/gender, variabel kontrol, serta skor analitik tanpa mengekspos nama, NIM, atau email individu.
+
+### Kontrol Keamanan Dasar OWASP & Ethical Sandbox
+1. **Broken Access Control (A01):** Pemisahan ketat middleware RBAC (`CekPeran` → HTTP `403 Forbidden`), penguncian tahapan sekuensial (`CekTahapMahasiswa`), serta proteksi *read-only* atribut `nim` dan `peran` pada `ProfilController`.
+2. **Cryptographic Failures (A02):** Kata sandi di-*hash* menggunakan **Bcrypt** (`Hash::make` & cast `hashed`); tidak ada penyimpanan kata sandi teks polos.
+3. **Injection & Cross-Site Scripting (A03):** Seluruh kueri menggunakan *parameter binding* Eloquent ORM, *escaping* otomatis Blade `{{ }}`, serta sanitasi ketat Markdown modul (`html_input => 'strip'`, `allow_unsafe_links => false`).
+4. **Insecure Design & Ethical Sandbox (A04):** Input penguji kata sandi pada `SIM-01` bersifat **100% *client-side* tanpa atribut `name` HTML** disertai peringatan merah larangan mengetik sandi asli; `SIM-03` murni *mockup* visual tanpa berkas `.apk`; `SIM-04` memakai teks URL fiktif non-aktif tanpa logo resmi kampus.
+5. **Identification & Authentication Failures (A07):** Regenerasi ID sesi saat login (`session()->regenerate()`) untuk mencegah *Session Fixation*, invalidasi token saat logout, dan *Rate Limiting* `throttle:masuk` (**8 percobaan/menit** per `email|IP`).
+6. **Race Condition & Data Integrity (A08):** Guard transaksional `DB::transaction()` + *pessimistic row locking* `lockForUpdate()` pada `SimulasiController@store` yang menolak pengiriman ganda dengan **HTTP `409 Conflict`**, diperkuat perlindungan CSRF (`@csrf`) di seluruh formulir.
 
 ---
 
 ## Panduan Instalasi Lokal
 
-### Prasyarat
-- PHP `^8.3` (beserta ekstensi `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`)
-- Composer `^2.x`
-- Node.js `^20+` & NPM
-- MySQL 8.0+ / MariaDB 10.6+ (atau SQLite untuk pengujian cepat)
+```bash
+git clone https://github.com/Afly07/SecurLab.git
+cd SecurLab
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-### Langkah Instalasi (MySQL — Direkomendasikan)
-1. Clone repositori dan masuk ke direktori proyek:
-   ```bash
-   git clone https://github.com/Afly07/SecurLab.git
-   cd SecurLab
-   ```
-2. Pasang dependensi PHP dan JavaScript:
-   ```bash
-   composer install
-   npm install
-   ```
-3. Salin konfigurasi `.env` dan buat *application key*:
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-4. Buat basis data kosong bernama `securlab` di MySQL/MariaDB, pastikan konfigurasi `.env` sesuai (`DB_CONNECTION=mysql`, `DB_DATABASE=securlab`), lalu jalankan migrasi beserta *seeder* data awal:
-   ```bash
-   php artisan migrate:fresh --seed
-   ```
-5. Kompilasi aset antarmuka Vite (Tailwind CSS v4 & Vanilla JS) dan jalankan server:
-   ```bash
-   npm run build
-   php artisan serve
-   ```
-   *(Catatan Windows PowerShell: gunakan `npm.cmd install` dan `npm.cmd run build` bila kebijakan eksekusi skrip `.ps1` dibatasi).*
+Buat basis data MySQL bernama `securlab` (sesuai `.env`), lalu jalankan migrasi, *seeder*, kompilasi Vite, dan server lokal:
 
-### Alternatif Instalasi Cepat (SQLite)
-Ubah `DB_CONNECTION=sqlite` pada `.env` (beri tanda `#` pada `DB_HOST` s.d. `DB_PASSWORD`), buat berkas `database/database.sqlite`, lalu jalankan `php artisan migrate:fresh --seed`.
+```bash
+php artisan migrate:fresh --seed
+npm run build
+php artisan serve
+```
 
----
+*(Pada Windows PowerShell dengan pembatasan `.ps1`, gunakan `npm.cmd install` dan `npm.cmd run build`).*
 
-## Akun Demo Bawaan (`DatabaseSeeder`)
+### Akun Demo Bawaan
+- **Administrator:** `admin@radenfatah.ac.id` / `password123`
+- **Mahasiswa:** `rafly.24021450028@radenfatah.ac.id` / `password123`
 
-| Peran | Email | Kata Sandi | Keterangan |
-| :--- | :--- | :--- | :--- |
-| **Administrator** | `admin@radenfatah.ac.id` | `password123` | Akses penuh Control Center, 5 CRUD Master, & Ekspor Laporan |
-| **Mahasiswa** | `rafly.24021450028@radenfatah.ac.id` | `password123` | NIM `24021450028` (Angkatan `2024`) — siap uji alur 5 tahap |
-
----
-
-## Pengujian Otomatis (PHPUnit)
-
-Jalankan seluruh *automated feature test* (menggunakan SQLite *in-memory* tanpa mengganggu data MySQL lokal):
-
+### Menjalankan Pengujian Otomatis (PHPUnit)
 ```bash
 php artisan test
 ```
 
-Suite pengujian memverifikasi validasi email aktif & regex NIM 9–12 digit, fitur UC-03 kelola profil & ganti sandi, pemisahan RBAC HTTP 403, penguncian sekuensial 5 tahap, *guard* transaksional 1x percobaan simulasi (HTTP 409), kalkulasi dinamis indeks KAB & Accessor SUS, ketiadaan istilah warisan di *seeder*, serta anonimisasi penuh (`R01..Rn`) pada ekspor CSV & PDF.
+---
+
+## Panduan Serah-Terima & Hosting Keberlanjutan (Laboratorium Prodi SI)
+
+Untuk penempatan jangka panjang pada server laboratorium **Program Studi Sistem Informasi FST UIN Raden Fatah Palembang** atau layanan *shared/VPS hosting* kampus:
+
+1. **Konfigurasi Produksi (`.env`):**
+   - Set `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_URL=https://securlab.radenfatah.ac.id` (atau subdomain laboratorium).
+   - Segera ganti kata sandi akun `admin@radenfatah.ac.id` melalui menu **Profil Saya (`/profil`)** setelah instalasi awal.
+2. **Optimasi Cache & Aset:**
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   npm run build
+   php artisan migrate --force
+   php artisan db:seed --force
+   php artisan config:cache
+   php artisan route:cache
+   php artisan view:cache
+   ```
+3. **Web Server & Hak Akses Direktori:**
+   - Arahkan *Document Root* Nginx/Apache ke direktori `public/`.
+   - Pastikan direktori `storage/` dan `bootstrap/cache/` memiliki izin tulis bagi *user* proses PHP-FPM.
+4. **Siklus Pengambilan Data Riset Baru & Retensi:**
+   - Admin Prodi dapat memperbarui skenario maupun butir KAB melalui panel Control Center tanpa mengubah kode sumber, mengaktifkan undangan **Post-Test Retensi** 1–2 minggu setelah sesi kelas melalui halaman **Laporan Riset**, serta mengunduh data bersih terpseudonimisasi (`R01..Rn`) dalam format CSV dan PDF untuk analisis statistik.

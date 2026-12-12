@@ -17,6 +17,10 @@ class PertanyaanKab extends Model
         'kategori_ancaman_id',
         'kode_butir',
         'dimensi',
+        'tipe_jawaban',
+        'kunci_benar',
+        'skor_terbalik',
+        'area_fokus_haisq',
         'teks_pertanyaan',
         'urutan',
         'status_aktif',
@@ -29,6 +33,8 @@ class PertanyaanKab extends Model
     {
         return [
             'kategori_ancaman_id' => 'integer',
+            'kunci_benar' => 'boolean',
+            'skor_terbalik' => 'boolean',
             'urutan' => 'integer',
             'status_aktif' => 'boolean',
         ];

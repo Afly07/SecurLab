@@ -5,7 +5,7 @@ namespace App\Services;
 class PdfLaporanService
 {
     /**
-     * Hasilkan dokumen biner PDF-1.4 standar (Landscape A4) untuk laporan penelitian teranonimisasi (R01..Rn).
+     * Hasilkan dokumen biner PDF-1.4 standar (Landscape A4) terpseudonimisasi sesuai UU PDP No. 27/2022 (R01..Rn).
      *
      * @param  list<array<string, mixed>>  $barisLaporan
      * @param  array<string, mixed>  $ringkasanKolektif
@@ -22,53 +22,49 @@ class PdfLaporanService
             $nomorHal = $indeksHal + 1;
             $ops = [];
 
-            // Latar header gelap tipis
+            // Header gelap tipis
             $ops[] = '0.06 0.09 0.16 rg 36 525 770 46 re f';
             $ops[] = '0.02 0.71 0.83 RG 1 w 36 525 770 46 re S';
 
-            // Judul Header
-            $ops[] = $this->teks(48, 551, 'F2', 13, 'LAPORAN REKAPITULASI PENELITIAN SECURLAB (DATA ANONIM)', [0.95, 0.97, 0.99]);
+            $ops[] = $this->teks(48, 551, 'F2', 12.5, 'LAPORAN REKAPITULASI RISET SECURLAB v3.0 (PSEUDONIMISASI UU PDP NO. 27/2022)', [0.95, 0.97, 0.99]);
             $ops[] = $this->teks(48, 535, 'F1', 8.5, 'Program Studi Sistem Informasi - FST UIN Raden Fatah Palembang | Dicetak: '.now()->format('d/m/Y H:i')." | Hal {$nomorHal}/{$totalHalaman}", [0.65, 0.75, 0.85]);
 
-            // Kotak Ringkasan Kolektif di halaman pertama
             $yMulaiTabel = 505;
             if ($nomorHal === 1) {
                 $ops[] = '0.95 0.97 0.99 rg 36 482 770 32 re f';
                 $ops[] = '0.75 0.82 0.88 RG 0.6 w 36 482 770 32 re S';
 
                 $infoRingkas = sprintf(
-                    'Total Responden: %d   |   Selesai 5 Tahap: %d   |   Rata Simulasi: %s   |   Rata Knowing-Doing Gap: %s   |   Rata SUS: %s',
+                    'Responden: %d  |  Tuntas 5 Tahap: %d  |  Retensi: %d  |  Rata Simulasi: %s  |  Rata Gap: %s  |  Rata SUS: %s',
                     $ringkasanKolektif['total_responden'] ?? 0,
                     $ringkasanKolektif['selesai_semua'] ?? 0,
+                    $ringkasanKolektif['selesai_retensi'] ?? 0,
                     $ringkasanKolektif['rata_simulasi'] !== null ? number_format((float) $ringkasanKolektif['rata_simulasi'], 2) : '-',
                     $ringkasanKolektif['rata_gap'] !== null ? number_format((float) $ringkasanKolektif['rata_gap'], 2) : '-',
                     $ringkasanKolektif['rata_sus'] !== null ? number_format((float) $ringkasanKolektif['rata_sus'], 2) : '-'
                 );
-                $ops[] = $this->teks(48, 495, 'F2', 8.5, $infoRingkas, [0.08, 0.12, 0.20]);
+                $ops[] = $this->teks(48, 495, 'F2', 8.2, $infoRingkas, [0.08, 0.12, 0.20]);
                 $yMulaiTabel = 464;
             }
 
-            // Header Tabel
             $kolom = [
                 ['x' => 40, 'judul' => 'KODE'],
-                ['x' => 82, 'judul' => 'ANGKT'],
-                ['x' => 122, 'judul' => 'JK'],
-                ['x' => 148, 'judul' => 'PRE-K'],
-                ['x' => 192, 'judul' => 'PRE-A'],
-                ['x' => 236, 'judul' => 'PRE-B'],
-                ['x' => 282, 'judul' => 'SIMULASI'],
-                ['x' => 342, 'judul' => 'K-D GAP'],
-                ['x' => 398, 'judul' => 'POST-K'],
-                ['x' => 446, 'judul' => 'POST-A'],
-                ['x' => 494, 'judul' => 'POST-B'],
-                ['x' => 544, 'judul' => 'SUS'],
-                ['x' => 586, 'judul' => 'KELAYAKAN SUS'],
-                ['x' => 692, 'judul' => 'STATUS 5 TAHAP'],
+                ['x' => 76, 'judul' => 'ANGKT'],
+                ['x' => 112, 'judul' => 'JK'],
+                ['x' => 134, 'judul' => 'PS/MK'],
+                ['x' => 176, 'judul' => 'PRE K/A/B'],
+                ['x' => 258, 'judul' => 'SIMULASI'],
+                ['x' => 312, 'judul' => 'GAP'],
+                ['x' => 354, 'judul' => 'POST K/A/B'],
+                ['x' => 440, 'judul' => 'RETENSI K/A/B'],
+                ['x' => 534, 'judul' => 'SUS'],
+                ['x' => 574, 'judul' => 'KELAYAKAN'],
+                ['x' => 686, 'judul' => 'STATUS'],
             ];
 
             $ops[] = '0.12 0.18 0.28 rg 36 '.($yMulaiTabel - 16).' 770 20 re f';
             foreach ($kolom as $kol) {
-                $ops[] = $this->teks($kol['x'], $yMulaiTabel - 10, 'F2', 7.5, $kol['judul'], [0.95, 0.98, 1.0]);
+                $ops[] = $this->teks($kol['x'], $yMulaiTabel - 10, 'F2', 7.3, $kol['judul'], [0.95, 0.98, 1.0]);
             }
 
             $yBaris = $yMulaiTabel - 32;
@@ -83,26 +79,35 @@ class PdfLaporanService
                     $ops[] = '0.86 0.90 0.94 RG 0.4 w 36 '.($yBaris - 5).' 770 17 re S';
 
                     $warnaTeks = [0.10, 0.14, 0.20];
-                    $ops[] = $this->teks(40, $yBaris, 'F2', 8, (string) $item['kode_responden'], $warnaTeks);
-                    $ops[] = $this->teks(82, $yBaris, 'F1', 8, (string) ($item['angkatan'] ?? '-'), $warnaTeks);
-                    $ops[] = $this->teks(122, $yBaris, 'F1', 8, (string) ($item['jenis_kelamin'] ?? '-'), $warnaTeks);
-                    $ops[] = $this->teks(148, $yBaris, 'F1', 8, $this->angka($item['pre_k']), $warnaTeks);
-                    $ops[] = $this->teks(192, $yBaris, 'F1', 8, $this->angka($item['pre_a']), $warnaTeks);
-                    $ops[] = $this->teks(236, $yBaris, 'F1', 8, $this->angka($item['pre_b']), $warnaTeks);
-                    $ops[] = $this->teks(282, $yBaris, 'F1', 8, $this->angka($item['rata_simulasi']), $warnaTeks);
-                    $ops[] = $this->teks(342, $yBaris, 'F1', 8, $this->angka($item['knowing_doing_gap']), $warnaTeks);
-                    $ops[] = $this->teks(398, $yBaris, 'F1', 8, $this->angka($item['post_k']), $warnaTeks);
-                    $ops[] = $this->teks(446, $yBaris, 'F1', 8, $this->angka($item['post_a']), $warnaTeks);
-                    $ops[] = $this->teks(494, $yBaris, 'F1', 8, $this->angka($item['post_b']), $warnaTeks);
-                    $ops[] = $this->teks(544, $yBaris, 'F2', 8, $this->angka($item['skor_sus']), $warnaTeks);
-                    $ops[] = $this->teks(586, $yBaris, 'F1', 8, (string) ($item['kategori_sus'] ?? '-'), $warnaTeks);
-                    $ops[] = $this->teks(692, $yBaris, 'F1', 8, $item['selesai_semua'] ? 'TUNTAS' : 'PROSES', $warnaTeks);
+                    $kontrol = (! empty($item['pernah_prasurvei']) ? 'Y' : 'T').'/'.(! empty($item['sudah_mk_keamanan']) ? 'Y' : 'T');
+                    $preTri = $item['pre_k'] !== null
+                        ? sprintf('%.0f/%.0f/%.0f', $item['pre_k'], $item['pre_a'], $item['pre_b'])
+                        : '-';
+                    $postTri = $item['post_k'] !== null
+                        ? sprintf('%.0f/%.0f/%.0f', $item['post_k'], $item['post_a'], $item['post_b'])
+                        : '-';
+                    $retTri = $item['retensi_k'] !== null
+                        ? sprintf('%.0f/%.0f/%.0f', $item['retensi_k'], $item['retensi_a'], $item['retensi_b'])
+                        : '-';
+
+                    $ops[] = $this->teks(40, $yBaris, 'F2', 7.8, (string) $item['kode_responden'], $warnaTeks);
+                    $ops[] = $this->teks(76, $yBaris, 'F1', 7.8, (string) ($item['angkatan'] ?? '-'), $warnaTeks);
+                    $ops[] = $this->teks(112, $yBaris, 'F1', 7.8, (string) ($item['jenis_kelamin'] ?? '-'), $warnaTeks);
+                    $ops[] = $this->teks(134, $yBaris, 'F1', 7.8, $kontrol, $warnaTeks);
+                    $ops[] = $this->teks(176, $yBaris, 'F1', 7.8, $preTri, $warnaTeks);
+                    $ops[] = $this->teks(258, $yBaris, 'F1', 7.8, $this->angka($item['rata_simulasi']), $warnaTeks);
+                    $ops[] = $this->teks(312, $yBaris, 'F1', 7.8, $this->angka($item['knowing_doing_gap']), $warnaTeks);
+                    $ops[] = $this->teks(354, $yBaris, 'F1', 7.8, $postTri, $warnaTeks);
+                    $ops[] = $this->teks(440, $yBaris, 'F1', 7.8, $retTri, $warnaTeks);
+                    $ops[] = $this->teks(534, $yBaris, 'F2', 7.8, $this->angka($item['skor_sus']), $warnaTeks);
+                    $ops[] = $this->teks(574, $yBaris, 'F1', 7.8, (string) ($item['kategori_sus'] ?? '-'), $warnaTeks);
+                    $ops[] = $this->teks(686, $yBaris, 'F1', 7.8, $item['selesai_semua'] ? 'TUNTAS' : 'PROSES', $warnaTeks);
 
                     $yBaris -= 18;
                 }
             }
 
-            $ops[] = $this->teks(36, 24, 'F1', 7.5, 'Catatan Etik: Identitas nama, email, dan NIM mahasiswa telah dianonimkan menjadi kode responden R01..Rn sesuai pedoman penelitian.', [0.40, 0.45, 0.52]);
+            $ops[] = $this->teks(36, 24, 'F1', 7.3, 'Kepatuhan UU PDP No. 27/2022: Seluruh identitas nama, email, dan NIM individu telah dipseudonimkan menjadi kode R01..Rn (PS = Pra-Survei, MK = MK Keamanan).', [0.40, 0.45, 0.52]);
 
             $kontenHalaman[] = implode("\n", $ops);
         }
@@ -146,7 +151,6 @@ class PdfLaporanService
     private function rakitPdf(array $daftarStreamHalaman): string
     {
         $objek = [];
-        // 1: Catalog, 2: Pages, 3: Font Helvetica (F1), 4: Font Helvetica-Bold (F2)
         $objek[1] = '<< /Type /Catalog /Pages 2 0 R >>';
         $objek[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
         $objek[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>';

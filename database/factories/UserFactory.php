@@ -28,13 +28,15 @@ class UserFactory extends Factory
 
         return [
             'nama' => fake()->name(),
-            'email' => strtolower(Str::slug(fake()->firstName())).'.'.$nim.'@radenfatah.ac.id',
+            'email' => strtolower(Str::slug(fake()->firstName())).'.'.$nim.'@gmail.com',
             'password' => static::$password ??= Hash::make('password123'),
             'peran' => 'mahasiswa',
             'nim' => $nim,
             'angkatan' => fake()->randomElement([2022, 2023, 2024, 2025]),
             'jenis_kelamin' => fake()->randomElement(['L', 'P']),
             'persetujuan_etik' => now(),
+            'pernah_prasurvei' => false,
+            'sudah_mk_keamanan' => false,
             'remember_token' => Str::random(10),
         ];
     }
@@ -50,6 +52,8 @@ class UserFactory extends Factory
             'angkatan' => null,
             'jenis_kelamin' => null,
             'persetujuan_etik' => now(),
+            'pernah_prasurvei' => false,
+            'sudah_mk_keamanan' => false,
         ]);
     }
 }

@@ -31,6 +31,7 @@ Route::prefix('admin')
             ->parameters(['mahasiswa' => 'mahasiswa']);
 
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::post('/laporan/toggle-retensi', [LaporanController::class, 'toggleRetensi'])->name('laporan.toggle-retensi');
         Route::get('/laporan/ekspor/{format}', [LaporanController::class, 'ekspor'])
             ->whereIn('format', ['csv', 'pdf'])
             ->name('laporan.ekspor');

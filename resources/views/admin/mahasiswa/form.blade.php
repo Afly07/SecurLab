@@ -55,6 +55,20 @@
                    class="mt-1.5 min-h-[44px] w-full rounded-sm border border-white/15 bg-[#090A0F] px-3.5 py-2.5 text-sm text-[#F3F4F6] focus:border-[#00F0FF] focus:outline-none">
         </div>
 
+        <div class="rounded-sm border border-white/10 bg-[#090A0F] p-4 space-y-2">
+            <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#00F0FF]">Variabel Kontrol Riset</p>
+            <label class="flex min-h-[40px] items-center gap-2.5 text-xs text-[#F3F4F6] cursor-pointer">
+                <input type="checkbox" name="pernah_prasurvei" value="1" @checked(old('pernah_prasurvei', $mahasiswa->pernah_prasurvei))
+                       class="h-4 w-4 rounded-sm border-white/25 bg-[#12141E] text-[#FCEE0A]">
+                <span>Pernah mengisi pra-survei awal</span>
+            </label>
+            <label class="flex min-h-[40px] items-center gap-2.5 text-xs text-[#F3F4F6] cursor-pointer">
+                <input type="checkbox" name="sudah_mk_keamanan" value="1" @checked(old('sudah_mk_keamanan', $mahasiswa->sudah_mk_keamanan))
+                       class="h-4 w-4 rounded-sm border-white/25 bg-[#12141E] text-[#FCEE0A]">
+                <span>Sudah menempuh MK Keamanan Informasi</span>
+            </label>
+        </div>
+
         <div class="flex items-center justify-between pt-2">
             <a href="{{ route('admin.mahasiswa.index') }}" class="font-mono text-xs text-[#9CA3B8] hover:text-[#F3F4F6]">← BATAL</a>
             <button type="submit" class="cp-btn-primary min-h-[44px] rounded-sm bg-[#FCEE0A] px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#090A0F] hover:bg-[#FFF34D] transition cursor-pointer">
