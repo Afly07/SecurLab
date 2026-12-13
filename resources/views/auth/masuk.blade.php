@@ -40,11 +40,15 @@
                        class="mt-1.5 min-h-[44px] w-full rounded-sm border border-white/15 bg-[#090A0F] px-4 py-2.5 text-sm text-[#F3F4F6] placeholder-[#9CA3B8]/60 focus:border-[#00F0FF] focus:outline-none">
             </div>
 
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-3">
                 <label class="inline-flex min-h-[44px] items-center gap-2.5 text-xs text-[#9CA3B8] cursor-pointer">
                     <input type="checkbox" name="ingat_saya" value="1" class="h-4 w-4 rounded-sm border-white/20 bg-[#090A0F] text-[#FCEE0A]">
-                    <span>Ingat sesi saya di perangkat ini</span>
+                    <span>Ingat sesi saya</span>
                 </label>
+
+                <a href="{{ route('lupa-sandi.form') }}" class="inline-flex min-h-[44px] items-center font-mono text-xs font-semibold text-[#00F0FF] hover:underline">
+                    Lupa kata sandi?
+                </a>
             </div>
 
             <button type="submit" class="cp-btn-primary min-h-[44px] w-full rounded-sm bg-[#FCEE0A] px-5 py-3 font-mono text-sm font-bold uppercase tracking-wider text-[#090A0F] hover:bg-[#FFF34D] transition cursor-pointer">

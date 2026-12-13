@@ -17,6 +17,7 @@
 boost.json
 /AGENTS.md
 /CLAUDE.md
+/deploy_infinityfree
 /auth.json
 /node_modules
 /public/build
