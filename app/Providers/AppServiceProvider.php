@@ -7,6 +7,8 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -26,6 +28,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Schema::defaultStringLength(191);
+
+        if ($this->app->environment('production') && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         RateLimiter::for('masuk', function (Request $request) {
             $kunci = Str::transliterate(Str::lower($request->string('email')->toString()).'|'.$request->ip());
 
@@ -34,6 +42,18 @@ class AppServiceProvider extends ServiceProvider
                     ->withInput()
                     ->withErrors([
                         'email' => 'Terlalu banyak percobaan masuk. Silakan tunggu 1 menit sebelum mencoba kembali.',
+                    ]);
+            });
+        });
+
+        RateLimiter::for('lupa-sandi', function (Request $request) {
+            $kunci = Str::transliterate(Str::lower($request->string('email')->toString()).'|'.$request->ip());
+
+            return Limit::perMinute(5)->by($kunci)->response(function () {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'email' => 'Terlalu banyak permintaan pemulihan kata sandi. Silakan tunggu 1 menit.',
                     ]);
             });
         });

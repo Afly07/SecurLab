@@ -13,7 +13,10 @@ use App\Models\SkenarioSimulasi;
 use App\Models\User;
 use App\Services\KalkulatorRisetService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as HttpClientRequest;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class SecurLabAlurLengkapTest extends TestCase
@@ -428,5 +431,95 @@ class SecurLabAlurLengkapTest extends TestCase
         ]);
         $this->assertSame(0.0, $susRendah->skor_sus);
         $this->assertSame('Not Acceptable', $susRendah->kategori_kelayakan);
+    }
+
+    public function test_alur_lupa_kata_sandi_terintegrasi_api_brevo_dan_token_sekali_pakai(): void
+    {
+        Http::fake([
+            'https://api.brevo.com/v3/smtp/email' => Http::response(['messageId' => '<uji-securlab@brevo.com>'], 201),
+        ]);
+
+        config([
+            'services.brevo.key' => 'xkeysib-kunci-uji-otomatis-securlab',
+            'services.brevo.sender_email' => 'hwisnu98@gmail.com',
+            'services.brevo.sender_name' => 'SecurLab',
+        ]);
+
+        $this->get('/masuk')
+            ->assertOk()
+            ->assertSee('Lupa kata sandi?');
+
+        $this->get('/lupa-sandi')
+            ->assertOk()
+            ->assertSee('LUPA KATA SANDI');
+
+        // Anti-enumerasi: email tidak terdaftar tetap membalas pesan netral tanpa menembak API Brevo
+        $this->post('/lupa-sandi', ['email' => 'tidak.terdaftar@gmail.com'])
+            ->assertSessionHas('status_email');
+        Http::assertNothingSent();
+
+        // Email terdaftar mengirim payload ke API Brevo dan menyimpan token ter-hash
+        $tautanTerekstrak = null;
+        $this->post('/lupa-sandi', ['email' => 'Rafly.24021450028@radenfatah.ac.id'])
+            ->assertSessionHas('status_email');
+
+        Http::assertSent(function (HttpClientRequest $req) use (&$tautanTerekstrak): bool {
+            $data = $req->data();
+            if (preg_match('#https?://[^\s]+/reset-sandi/([A-Za-z0-9]+)\?email=[^\s]+#', (string) ($data['textContent'] ?? ''), $cocok)) {
+                $tautanTerekstrak = $cocok[1];
+            }
+
+            return $req->url() === 'https://api.brevo.com/v3/smtp/email'
+                && $req->hasHeader('api-key', 'xkeysib-kunci-uji-otomatis-securlab')
+                && ($data['sender']['email'] ?? '') === 'hwisnu98@gmail.com'
+                && ($data['to'][0]['email'] ?? '') === 'rafly.24021450028@radenfatah.ac.id';
+        });
+
+        $this->assertNotNull($tautanTerekstrak);
+
+        $barisToken = DB::table('password_reset_tokens')
+            ->where('email', 'rafly.24021450028@radenfatah.ac.id')
+            ->first();
+        $this->assertNotNull($barisToken);
+        $this->assertNotSame($tautanTerekstrak, $barisToken->token);
+        $this->assertTrue(Hash::check($tautanTerekstrak, $barisToken->token));
+
+        $this->get('/reset-sandi/'.$tautanTerekstrak.'?email=rafly.24021450028@radenfatah.ac.id')
+            ->assertOk()
+            ->assertSee('ATUR ULANG SANDI');
+
+        // Penolakan token palsu
+        $this->post('/reset-sandi', [
+            'token' => 'token-palsu-tidak-sah',
+            'email' => 'rafly.24021450028@radenfatah.ac.id',
+            'password' => 'FrasaSandiBaru!2026',
+            'password_confirmation' => 'FrasaSandiBaru!2026',
+        ])->assertSessionHasErrors(['email']);
+
+        // Reset berhasil dengan token asli + token langsung terhapus (1x pakai)
+        $this->post('/reset-sandi', [
+            'token' => $tautanTerekstrak,
+            'email' => 'rafly.24021450028@radenfatah.ac.id',
+            'password' => 'FrasaSandiBaru!2026',
+            'password_confirmation' => 'FrasaSandiBaru!2026',
+        ])->assertRedirect(route('masuk'));
+
+        $this->assertNull(
+            DB::table('password_reset_tokens')->where('email', 'rafly.24021450028@radenfatah.ac.id')->first()
+        );
+
+        // Token lama tidak bisa dipakai kedua kalinya
+        $this->post('/reset-sandi', [
+            'token' => $tautanTerekstrak,
+            'email' => 'rafly.24021450028@radenfatah.ac.id',
+            'password' => 'SandiLainLagi!2026',
+            'password_confirmation' => 'SandiLainLagi!2026',
+        ])->assertSessionHasErrors(['email']);
+
+        // Login menggunakan kata sandi baru berhasil
+        $this->post('/masuk', [
+            'email' => 'rafly.24021450028@radenfatah.ac.id',
+            'password' => 'FrasaSandiBaru!2026',
+        ])->assertRedirect(route('mahasiswa.dasbor'));
     }
 }
